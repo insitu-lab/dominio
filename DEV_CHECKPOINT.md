@@ -106,3 +106,6 @@ Verified 1.5.7 index a1a95edf0cc8cd778dcd1ac850c5a7ab1144fb87. Full cinematic br
 
 ## 1.5.8 — DESPERTAR (dialogue integration)
 Game commit b00ac408882fc51a3655e62cf5ebccfa77212062, index blob 46b575984ce2d7ddd041117230658299efd3db43. Six timed dialogue cues, optional MP3 preloading and decoding, shared audio bus, cancellation on skip, subtitle fallback, longer final reveal (7.1 s) to fit the 3.866 s final line. Added ?prologue=1 replay URL without save reset. Both inline scripts parse. Original six recordings plus SHA-256 manifest were packaged locally; MP3s are NOT yet in GitHub due to binary transport limitation. Upload them to assets/audio/prologue alongside manifest.json and verify ready:6 in browser; verify cue playback, skip, iOS audio, and capture results before calling the voice pass complete. Existing menu and save schema unchanged. 1.5.7 full cinematic smoke passed (run 47960560350); 1.5.8 runtime pending.
+
+## Character and rendering correction pass
+Verified 1.5.8 index 46b575984ce2d7ddd041117230658299efd3db43. Player reports broken partial viewport on iOS, unnatural poses, gait and lack of expression. Prioritize actual render-buffer correctness, inspect skeleton orientation and contact; no hiding defects with shorter shots. Keep existing saves, menus and full narrative. Real facial and sports motion assets remain necessary.
