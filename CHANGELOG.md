@@ -12,3 +12,6 @@ These entries describe code observed at the baseline, not necessarily features f
 
 ## Documentation continuity
 Added a durable project checkpoint and agent workflow to preserve project state outside conversation history. No gameplay source changes are part of this documentation update.
+
+## 1.4.8 — PRÓLOGO
+Preserved 1.4.7 menu appearance; added a skippable in-engine opening with narrative captions, short transition on subsequent entries, and softened studio-intro audio. Existing saved progress is retained by design. Inline scripts parsed successfully; runtime/device testing pending.
