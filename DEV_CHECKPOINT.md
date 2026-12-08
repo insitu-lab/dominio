@@ -29,3 +29,6 @@ Version and listed code sections were verified in the repository. Browser deploy
 - O jogo ainda parece sem alma, feio e estranho. A prioridade é identidade audiovisual e narrativa, não apenas resolução, efeitos ou um menu bonito.
 - Captura fornecida mostra o menu 1.4.6, com atualização disponível; o repositório precisa ser consultado antes de alterar a versão mais recente.
 - Manter a identidade de mundo aberto urbano original, com liberdade de sandbox; narrativa deve contextualizar e não restringir essa liberdade.
+
+### Esclarecimento após testar a 1.4.7
+O jogador considera o menu da 1.4.7 um dos melhores até agora: bonito, aprovado visualmente. Preservar o menu e a identidade visual; não redesenhar. Os efeitos sonoros melhoraram, mas ainda precisam de refinamento e coerência com a animação, sem exagero. Priorizar prólogo narrativo e transição cinematográfica real para o mundo 3D.
