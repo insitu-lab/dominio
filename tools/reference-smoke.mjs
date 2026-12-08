@@ -22,6 +22,14 @@ try{
  await page.screenshot({path:'reference-output/court.jpg',type:'jpeg',quality:86,timeout:60000});
  await page.waitForFunction(()=>document.body.dataset.prologueShot==='2',{},{timeout:120000});
  await page.screenshot({path:'reference-output/portrait.jpg',type:'jpeg',quality:86,timeout:60000});
+ // Measure the running pose and actual step events, not just asset readiness.
+ await page.waitForFunction(()=>document.body.dataset.prologueShot==='4',{},{timeout:180000});
+ await page.waitForFunction(()=>{try{return JSON.parse(document.body.dataset.heroGround).steps>0}catch(e){return false}},{},{timeout:60000});
+ await page.screenshot({path:'reference-output/running.jpg',type:'jpeg',quality:86,timeout:60000});
+ const motion=await diagnostics();
+ console.log('Motion and audio evidence',JSON.stringify({ground:motion.heroGround,foley:motion.courtFoley,run:motion.castRun,audio:motion.courtAudio}));
+ fs.writeFileSync('reference-output/motion.json',JSON.stringify(motion,null,2));
+ if(!JSON.parse(motion.courtFoley||'{}').step)throw Error('No contact-triggered footstep sound');
  const samples=await page.evaluate(()=>window.__cameraSamples);
  fs.writeFileSync('reference-output/camera-timing.json',JSON.stringify(samples,null,2));
  if(![0,1,2].every(t=>samples.some(v=>v.take===t)))throw Error('Missing camera coverage');
