@@ -14,6 +14,7 @@ try {
  await page.locator('#loading').waitFor({state:'detached',timeout:120000});
  await page.waitForFunction(()=>document.body.dataset.characterAssets==='ready:5'||document.body.dataset.characterAssets==='ready:4'||document.body.dataset.characterAssets==='fallback',{},{timeout:120000});
  await page.waitForFunction(()=>document.body.dataset.vehicleAssets==='ready:3'||document.body.dataset.vehicleAssets==='fallback',{},{timeout:120000});
+ const mocap=await page.evaluate(()=>document.body.dataset.mocapAssets);console.log('Captured motion assets',mocap);if(mocap!=='ready:6')throw Error('Expected six retargeted clips across hero and friend rigs: '+mocap);
  const version=await page.evaluate(()=>document.title.match(/·\s*(\d+(?:\.\d+)+)/)?.[1]);
  if(await page.locator('.menuBuild').textContent()!==version)throw Error('Menu version differs from document');
  await page.screenshot({path:'smoke-output/menu.png'});
@@ -28,8 +29,15 @@ try {
  await page.setViewportSize({width:960,height:540});
  await page.waitForFunction(()=>document.body.dataset.prologueShot==='2',{},{timeout:60000});
  await page.screenshot({path:'smoke-output/prologue-closeup.png'});
+ await page.waitForFunction(()=>document.body.dataset.heroMotion==='shoot',{},{timeout:60000});
+ await page.screenshot({path:'smoke-output/prologue-captured-shot.png'});
+ await page.waitForFunction(()=>document.body.dataset.heroMotion==='run',{},{timeout:60000});
+ await page.screenshot({path:'smoke-output/prologue-captured-run.png'});
  await page.waitForFunction(()=>document.body.dataset.prologuePhase==='friend',{},{timeout:120000});
  await page.screenshot({path:'smoke-output/prologue-friend.png'});
+ await page.waitForFunction(()=>document.body.dataset.friendMotion==='shoot',{},{timeout:60000});
+ await page.screenshot({path:'smoke-output/prologue-captured-friend-shot.png'});
+ const facial=await page.evaluate(()=>({hero:Number(document.body.dataset.heroFaceTargets||0),friend:Number(document.body.dataset.friendFaceTargets||0)}));console.log('Actual face morph target bindings',JSON.stringify(facial));
  await page.locator('#storyAction').waitFor({state:'visible',timeout:120000});
  const separation=await page.evaluate(()=>Number(document.body.dataset.prologueSeparation));
  console.log('Actor separation',separation);if(!Number.isFinite(separation)||separation<.70)throw Error('Actor overlap');
