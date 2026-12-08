@@ -91,3 +91,6 @@ Game commit f7de420c555ffab0bafa3cc94739813f1588dcab, index blob 2799c68055a8db6
 
 ## Update reliability continuation
 Verified main index 2799c68055a8db607c1d8253a60fe001fd5a708e (1.5.5). Player reports 1.5.4 says up to date. Improve release checks to distinguish repository and published versions, avoid false success during deployment and preserve save/origin. No direct live Pages verification yet.
+
+## 1.5.6 — RUA VIVA / update reliability
+Game commit 1e67531f596a9a3f5a2287a50482ae272641c4d2, index blob 6060a226ea482e1a00fd5e8f86d9c4cfbfd98532. Fixed confirmed stale hardcoded 1.5.4 menu label in 1.5.5; label now derives from document version. Update check probes published root/index and public repository main in parallel with cache busting and timeouts; distinguishes ready, pending publication, current and unavailable verification. Rechecks before applying, navigates only on same origin, saves running progress. Menu design and gameplay untouched. Both inline scripts parse; nine isolated release-state tests passed. Browser smoke now asserts visible version matches title. Live Pages was inaccessible to inspection and old clients must load the new code before benefiting; no deployment or iOS validation claimed.
