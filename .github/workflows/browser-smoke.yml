@@ -1,0 +1,29 @@
+name: Browser gameplay smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['index.html', 'tools/browser-smoke.mjs', '.github/workflows/browser-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Run browser smoke
+        run: |
+          python3 -m http.server 8765 > /tmp/dominio-http.log 2>&1 &
+          node tools/browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-smoke
+          path: smoke-output/
+          if-no-files-found: warn
