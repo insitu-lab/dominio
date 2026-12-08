@@ -18,13 +18,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: cinematic-cast-candidates
-          run-id: 47965351239
+          run-id: 47971250465
           github-token: ${{ github.token }}
           path: /tmp/dominio-cast
       - name: Verify pinned artifact and install candidates
         run: |
           cd /tmp/dominio-cast
-          printf '%s\n' 'c720a0cb7258398c34fa16083ffc5db1ff0c7d905ad2aa1cf2596b2020009369  dominio-hero.glb' 'b5cdd61435f20f641c48ee8d83dc0283cda812ba20ebf1f9227ce3d9244e5199  dominio-friend.glb' | sha256sum -c -
+          printf '%s\n' '567344a0f9ab44cc737d41469601a952065f408fe37d9a3eb97f1fc887bf9e85  dominio-hero.glb' '5d6cd31531be6ed0b18426b6f3e0c99ca359b6ec24717e1eee4f01e5fec42341  dominio-friend.glb' | sha256sum -c -
           cd "$GITHUB_WORKSPACE"
           mkdir -p assets/characters/cast
           install -m 644 /tmp/dominio-cast/dominio-hero.glb assets/characters/cast/
