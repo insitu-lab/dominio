@@ -1,0 +1,68 @@
+name: Build mobile cinematic cast
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/mobile-cast.yml']
+permissions:
+  contents: write
+jobs:
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Export low-detail male actors and compress textures
+        run: |
+          mkdir -p /tmp/cast-mobile assets/characters/cast/mobile
+          npx -y ara3d@0.22.0 export --params assets/characters/cast/hero.json --params assets/characters/cast/friend.json --detail low --formats glb --animations idle,walk,run --out /tmp/cast-mobile
+          for name in dominio-hero dominio-friend; do
+            npx -y @gltf-transform/cli@4.2.1 resize "/tmp/cast-mobile/$name.glb" "/tmp/cast-mobile/$name-resized.glb" --width 512 --height 512
+            npx -y @gltf-transform/cli@4.2.1 meshopt "/tmp/cast-mobile/$name-resized.glb" "assets/characters/cast/mobile/$name.glb"
+          done
+      - name: Validate actual facial morphs and decoded geometry budget
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, struct, hashlib
+          root=pathlib.Path('assets/characters/cast/mobile')
+          records=[]
+          for role,name in [('castHero','dominio-hero'),('castFriend','dominio-friend')]:
+              raw=(root/(name+'.glb')).read_bytes()
+              magic,v,total,n,t=struct.unpack_from('<5I',raw)
+              assert (magic,v,total,t)==(0x46546c67,2,len(raw),0x4e4f534a)
+              g=json.loads(raw[20:20+n])
+              targets=set()
+              tris=0
+              morph_bytes=0
+              for m in g['meshes']:
+                  names=m.get('extras',{}).get('targetNames',[])
+                  for p in m['primitives']:
+                      ts=p.get('targets',[])
+                      targets.update(names[:len(ts)])
+                      if p.get('mode',4)==4:
+                          tris+=g['accessors'][p['indices']]['count']//3 if 'indices' in p else g['accessors'][p['attributes']['POSITION']]['count']//3
+                      for target in ts:
+                          for idx in target.values():
+                              a=g['accessors'][idx]
+                              morph_bytes+=a['count']*12
+              assert {'jawOpen','eyeBlinkLeft','eyeBlinkRight','browDownLeft','browDownRight'}<=targets,targets
+              assert g.get('skins') and {'idle','walk','run'}<={a.get('name','').lower() for a in g['animations']}
+              assert 0<tris<=50000,(name,tris)
+              assert len(raw)<=6000000,(name,len(raw))
+              assert morph_bytes<=48000000,(name,morph_bytes)
+              records.append(dict(role=role,name=name,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),triangles=tris,morphBytes=morph_bytes,facialTargets=sorted(targets)))
+          (root/'manifest.json').write_text(json.dumps(dict(version=1,models=records),indent=2)+'\n')
+          print(json.dumps(records,indent=2))
+          PY
+      - name: Publish verified mobile variants
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/characters/cast/mobile
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "assets: publish validated low-detail mobile cinematic cast"
+          git pull --rebase origin main
+          git push origin HEAD:main
