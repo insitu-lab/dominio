@@ -79,3 +79,6 @@ Current game commit 810a362f41dc8acc85387a16c32b81c34153fab4, index blob 8039895
 
 ### Browser smoke follow-up
 Run 47958115855 failed before any gameplay step: Playwright 1.51.1 does not support Chromium installation on ubuntu26.04-x64. Fixed by pinning ubuntu-24.04 (commit 3fb29e300141e46a7ff575719511083e7914094d). Replacement run: []. No runtime screenshots yet. Treat this as infrastructure failure, not as a game test pass/failure.
+
+## Active continuation — 2026-12-07 local
+Verified index 8039895797d8d8ddc2c0a8251340c690424a831c (1.5.4), AGENTS and changelog. Replacement smoke run 47958261595 in progress. Prioritize actual browser diagnostics, model integration, and grounded visual/gameplay fixes; preserve menus, saves and mobile path.
