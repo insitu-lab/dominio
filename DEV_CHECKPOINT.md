@@ -136,3 +136,6 @@ Player screenshots confirm improved gameplay proportions but rejected cinematic 
 
 ## Active pass — sports contact and acting
 Baseline 1.5.14 index 027abb037d507d3201146ed604b12865492f1caf. Run 47967423165 reached actual cinematic captures but experimental friend still has no facial morphs; default reached gameplay projection before failure. Prioritize ball ownership/release, continuous trajectories, body preparation, gaze without cumulative joint rotation, and mobile render cost. Preserve story timeline, voice cues, menu and saves. New male facial asset still requires verification.
+
+## 1.5.15 — DESPERTAR (sports contact pass)
+Commit 80eb603b567baf1b0234e9846715f6867eb8dd3b. Ball grip derived from skeletal hand locations; release origins stored for shots and pass, ballistic arc interpolation, corrected pickup/possession, stable head gaze instead of cumulative rotations. IK reports actual requested-target error instead of clamped goal error; browser threshold changed to reflect this diagnostic, with independent grip check. Syntax verified. Not a professional motion capture replacement; visual and runtime checks pending. Friend facial asset still missing; strict cast failure remains unresolved. Preserve menus/saves. Next fix male cast, inspect actual captures and contact continuity, improve render budget.
