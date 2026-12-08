@@ -39,3 +39,6 @@ Fixed stale hardcoded menu version and distinguished repository releases from pu
 
 ## 1.5.7 — DESPERTAR
 Experimental in-engine basketball prologue, friend rivalry, shoulder-camera confrontation, eight-tap strength reveal, dedicated court, scripted camera and ball motion, subtitles and provisional sound effects. Existing saves and menu preserved; skippable and reduced-motion path. Syntax checked; cinematic screenshots and runtime tests pending. Dedicated sports/facial animation and voice recordings not yet present.
+
+## 1.5.8 — DESPERTAR (dialogue integration)
+Six synchronized voice cues with optional MP3 decoding, subtitle fallback, skip cancellation, longer reveal and replay URL. Source parses; original voice files prepared but not yet uploaded; runtime audio verification pending.
