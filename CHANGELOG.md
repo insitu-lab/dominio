@@ -45,3 +45,6 @@ Six synchronized voice cues with optional MP3 decoding, subtitle fallback, skip 
 
 ## 1.5.9 — DESPERTAR (technical correction)
 Explicit cinematic viewport sizing, two-bone arm IK, movement-derived gait, revised actor clearance and orientation, audio-driven jaw motion when voice assets exist. Verified skeleton names from actual GLBs and inline syntax; new browser and iOS validation pending. Not a replacement for dedicated sports or facial animation.
+
+## 1.5.10 — DESPERTAR
+Dialogue preload, diagnostics, duration validation and late cue recovery; six original MP3s installed with manifest. Native run/sports clip support prepared; three original CMU motion archives staged, not retargeted. Prior Chromium gameplay checks passed; strict all-voice browser test and mobile validation pending. Menu and saves unchanged.
