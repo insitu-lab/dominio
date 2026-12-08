@@ -1,9 +1,36 @@
 {
   "kind": "ara-character",
   "version": 1,
-  "preset": "The Gym Instructor",
+  "preset": "The Footballer",
   "params": {
     "name": "dominio-friend",
-    "ageYears": 25
+    "ageYears": 25,
+    "gender": 1,
+    "muscle": 0.6,
+    "weight": 0.52,
+    "height": 0.6,
+    "proportions": 0.63,
+    "hair": "buzz",
+    "hairColor": "#211b17",
+    "facialHair": "none",
+    "expression": "neutral",
+    "garmentStyles": {
+      "football_shirt": {
+        "pattern": "solid",
+        "color": "#713e2f",
+        "color2": "#e3dcd1",
+        "number": 10
+      },
+      "resort_shorts": {
+        "pattern": "solid",
+        "color": "#353638",
+        "color2": "#a0a09c"
+      },
+      "sport_socks": {
+        "pattern": "rib",
+        "color": "#dedbd5",
+        "color2": "#353638"
+      }
+    }
   }
 }
