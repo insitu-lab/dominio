@@ -30,7 +30,11 @@ export function fitReferenceHoodie(T, actor, donor){
  const bounds=geo.boundingBox,hips=pos(tb('Hips')),neck=pos(tb('Neck')),left=pos(tb('LeftArm')),right=pos(tb('RightArm')),span=left.distanceTo(right);
  if(bounds.min.y<hips.y-.38*scale||bounds.max.y>neck.y+.25*scale||bounds.max.x-bounds.min.x>2.1*scale||span<.18)throw Error('Fitted garment outside torso bounds');
  const skeleton=new T.Skeleton(B,B.map(b=>b.matrixWorld.clone().invert()));
- const mat=new T.MeshStandardMaterial({name:'Dominio charcoal sweatshirt',color:source.material.map?'#9a9692':'#514e4d',map:source.material.map||null,roughness:.92,metalness:0,side:T.DoubleSide});
+ // Use a small repeatable knit micro-normal rather than an untextured plastic surface.
+ const cloth=document.createElement('canvas');cloth.width=cloth.height=128;const cc=cloth.getContext('2d');cc.fillStyle='#808080';cc.fillRect(0,0,128,128);
+ let noiseSeed=1123;for(let y=0;y<128;y++)for(let x=0;x<128;x++){noiseSeed=Math.imul(noiseSeed,1664525)+1013904223|0;const noise=(noiseSeed>>>0)/4294967296;const v=Math.round(128+12*Math.sin(x*Math.PI*.5)*Math.cos(y*Math.PI*.5)+(noise-.5)*26);cc.fillStyle='rgb('+v+','+v+','+v+')';cc.fillRect(x,y,1,1)}
+ const knit=new T.CanvasTexture(cloth);knit.wrapS=knit.wrapT=T.RepeatWrapping;knit.repeat.set(6,6);knit.anisotropy=4;
+ const mat=new T.MeshStandardMaterial({name:'Dominio charcoal sweatshirt',color:source.material.map?'#77706b':'#514b47',map:source.material.map||null,bumpMap:knit,bumpScale:.00065,roughness:.96,metalness:0,side:T.DoubleSide});
  const mount=(g,m,name)=>{const mesh=new T.SkinnedMesh(g,m);mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;actor.scene.add(mesh);mesh.bind(skeleton,new T.Matrix4());return mesh};
  // Project narrow raised cords and the infinity embroidery onto the fitted
  // surface, using interpolated skin weights so these details follow the cloth.
