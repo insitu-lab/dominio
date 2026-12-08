@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
 <meta name="theme-color" content="#10121b"/>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.14 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.15 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -957,13 +957,13 @@ function storyArm(h,side,target,m){
  const pole=sv(side==='r'?-1:1,-.8,.20).applyAxisAngle(sv(0,1,0),m.rotation.y);pole.addScaledVector(d,-pole.dot(d));if(pole.lengthSq()<.001)pole.set(0,0,1).addScaledVector(d,-d.z);pole.normalize();
  const along=(l1*l1+reach*reach-l2*l2)/(2*reach),height=Math.sqrt(Math.max(0,l1*l1-along*along)),elbow=a.clone().addScaledVector(d,along).addScaledVector(pole,height);
  const aim=(bone,child,point)=>{const p=bone.getWorldPosition(sv(0,0,0)),from=child.getWorldPosition(sv(0,0,0)).sub(p).normalize(),to=point.clone().sub(p).normalize();if(from.lengthSq()<.5||to.lengthSq()<.5)return;const q=new THREE.Quaternion().setFromUnitVectors(from,to),parent=bone.parent.getWorldQuaternion(new THREE.Quaternion());bone.quaternion.premultiply(parent.clone().invert().multiply(q).multiply(parent));bone.updateMatrixWorld(true)};
- aim(upper,lower,elbow);aim(lower,hand,goal);return hand.getWorldPosition(sv(0,0,0)).distanceTo(goal);
+ aim(upper,lower,elbow);aim(lower,hand,goal);return hand.getWorldPosition(sv(0,0,0)).distanceTo(target);
 }
 function storyPose(m,dt,speed,t,hand=null,both=false){
  let h=m.userData.detailedHuman;const castRole=m===court.hero?'castHero':'castFriend';if(!h){acquireDetailedHuman(m,castRole==='castHero'&&humanAssets.has(castRole)?castRole:(m===court.hero?'hero':'hiker'));h=m.userData.detailedHuman}document.body.dataset[m===court.hero?'heroActor':'friendActor']=h?.role||'fallback';
  const prev=m.userData.storyPrev;const actual=prev?Math.min(3.4,m.position.distanceTo(prev)/Math.max(.001,dt)):0;m.userData.storyPrev=m.position.clone();
  // Movement uses actual travel, capped within the existing walk clip's useful range.
- const shot=m===court.hero?t>=10.45&&t<12.65:m===court.friend&&t>=24.0&&t<25.95;const captured=h&&shot&&h.clips.shoot?'shoot':null;if(h)animateDetailedHuman(h,dt,speed>0?actual:0,false,0,captured);else animateHuman(m,dt,speed>0?actual:0,t*6);m.updateMatrixWorld(true);if(h){document.body.dataset[m===court.hero?'heroMotion':'friendMotion']=h.active;}
+ const shot=m===court.hero?t>=10.15&&t<12.65:m===court.friend&&t>=24.0&&t<25.95;const captured=h&&shot&&h.clips.shoot?'shoot':null;if(h)animateDetailedHuman(h,dt,speed>0?actual:0,false,0,captured);else animateHuman(m,dt,speed>0?actual:0,t*6);m.updateMatrixWorld(true);if(h){document.body.dataset[m===court.hero?'heroMotion':'friendMotion']=h.active;}
  if(hand&&h){let maxError=0;for(const side of both?['r','l']:['r']){const offset=both?sv(side==='r'?-.09:.09,0,0).applyAxisAngle(sv(0,1,0),m.rotation.y):sv(0,0,0);const e=storyArm(h,side,hand.clone().add(offset),m);if(e!==null)maxError=Math.max(maxError,e)}document.body.dataset.prologueIKError=maxError.toFixed(4)}
  else if(hand){const rig=m.userData.rig;rig.arms[1].shoulder.rotation.x=-1.05;rig.arms[1].elbow.rotation.x=-.65;}
  if(h)performStoryFace(h,m,dt,t,hand);
@@ -985,11 +985,13 @@ function performStoryFace(h,m,dt,t,hand){
  let morphCount=0,jawMorph=false;for(const mesh of h.morphs){for(const [name,index] of Object.entries(mesh.morphTargetDictionary)){const k=Object.keys(values).find(x=>name.toLowerCase().endsWith(x.toLowerCase()));if(!k)continue;morphCount++;if(k==='jawOpen')jawMorph=true;const old=mesh.morphTargetInfluences[index]||0;mesh.morphTargetInfluences[index]=old+(values[k]-old)*Math.min(1,dt*14)}}
  document.body.dataset[isHero?'heroFaceTargets':'friendFaceTargets']=String(morphCount);
  // Existing CC0 actors have eye and jaw joints, but no expression morphs.
- if(head){if(h.active==='shoot'||h.active==='run')head.quaternion.copy(h.faceRest.get('head'));const pitch=hand&&hand.y<1.2?.10:0;head.rotateX(pitch);head.updateMatrixWorld(true)}
+ if(head&&h.faceRest.has('head')){head.quaternion.copy(h.faceRest.get('head'));const dir=gaze.clone().sub(head.getWorldPosition(sv(0,0,0))).applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion()).invert());const yaw=clamp(Math.atan2(dir.x,Math.max(.15,dir.z)),-.38,.38),pitch=clamp(-Math.atan2(dir.y,Math.hypot(dir.x,dir.z)),-.23,.30);head.rotateY(yaw*.55);head.rotateX(pitch*.65);head.updateMatrixWorld(true)}
  for(const name of ['eye_L','eye_R']){const eye=rigBone(h.root,name);if(!eye)continue;eye.quaternion.copy(h.faceRest.get(name));eye.updateMatrixWorld(true);const direction=gaze.clone().sub(eye.getWorldPosition(sv(0,0,0))).normalize();const local=direction.applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion()).invert());const yaw=clamp(Math.atan2(local.x,Math.max(.15,local.z)),-.28,.28),pitch=clamp(-Math.atan2(local.y,Math.hypot(local.x,local.z)),-.20,.20);const inv=eye.getWorldQuaternion(new THREE.Quaternion()).invert();const axisY=sv(0,1,0).applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion())).applyQuaternion(inv),axisX=sv(1,0,0).applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion())).applyQuaternion(inv);eye.rotateOnAxis(axisY,yaw);eye.rotateOnAxis(axisX,pitch);}
  if(jaw){jaw.quaternion.copy(h.faceRest.get('jaw'));jaw.updateMatrixWorld(true);if(!jawMorph){const axis=sv(1,0,0).applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion())).applyQuaternion(jaw.getWorldQuaternion(new THREE.Quaternion()).invert());jaw.rotateOnAxis(axis,h.faceVoice*.30)}}
 }
-function storyBallPath(from,to,u,arc=0){return from.clone().lerp(to,clamp(u,0,1)).add(sv(0,Math.sin(Math.PI*clamp(u,0,1))*arc,0))}
+function storyBallPath(from,to,u,arc=0){u=clamp(u,0,1);return from.clone().lerp(to,u).add(sv(0,4*u*(1-u)*arc,0))}
+function storyGrip(actor,two=false){const rig=actor.userData.detailedHuman;if(!rig)return null;const r=rigBone(rig.root,'hand_R'),l=rigBone(rig.root,'hand_L');if(!r)return null;const p=r.getWorldPosition(sv(0,0,0));if(two&&l)return p.lerp(l.getWorldPosition(sv(0,0,0)),.5);return p.add(sv(0,-.10,0))}
+function storyEase(u){u=clamp(u,0,1);return u*u*(3-2*u)}
 function storySfx(kind){if(!soundEnabled)return;try{const b=window.dominioAudio;if(kind==='bounce'){b.noise(.075,.07,250);b.tone(85,.045,.09,45)}else if(kind==='rim'){b.tone(510,.04,.17,340);b.noise(.12,.025,2500)}else if(kind==='power'){b.tone(65,.13,.6,28);b.noise(.24,.065,500)}}catch(e){}}
 
 // Dialogue is optional: a missing or undecodable asset never blocks the cinematic.
@@ -1052,17 +1054,21 @@ function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const t
  const st=story,c=court;if(document.hidden)return;st.time=Math.min(32,st.time+dt);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
  h.position.set(0,0,2);f.position.set(5.8,0,5);f.visible=t>=19.5;storyFace(h,0,-8);storyFace(f,0,2);
  let bp=sv(.36,1.1,1.6),hh=null,fh=null,hs=0,fs=0,caption='';
- if(t<10){const beat=(t*1.85)%1;bp.set(.38,.19+.97*Math.abs(Math.cos(beat*Math.PI)),1.5);hh=sv(.38,Math.max(.70,bp.y+.12),1.5);const count=Math.floor(t*1.85);if(beat>.46&&beat<.65&&st.lastBounce!==count){st.lastBounce=count;storySfx('bounce')}}
- else if(t<11.2){bp=sv(.18,1.15+(t-10)*.65,1.55);hh=bp.clone()}
- else if(t<12.7){bp=storyBallPath(sv(.18,1.93,1.55),sv(.57,3.12,-7.82),(t-11.2)/1.5,2.45);hh=sv(.18,2.05,.95)}
+ if(t<10){const beat=(t*1.6)%1,u=beat<.5?beat*2:(1-beat)*2;const floor=.12,top=1.02;bp.set(-.34,floor+(top-floor)*(1-u*u),1.57);hh=sv(-.34,Math.max(.80,bp.y+.10),1.57);const count=Math.floor(t*1.6);if(beat>=.5&&st.lastBounce!==count){st.lastBounce=count;storySfx('bounce')}}
+ else if(t<11.2){const u=storyEase((t-10)/1.2);bp=sv(-.34,1.02,1.57).lerp(sv(0,1.93,1.55),u);hh=bp.clone()}
+ else if(t<12.7){bp=storyBallPath(st.heroRelease||sv(0,1.93,1.55),sv(.57,3.12,-7.82),(t-11.2)/1.5,2.45);hh=t<11.55?sv(0,2.05,1.35):null}
  else if(t<15){bp=storyBallPath(sv(.57,3.12,-7.82),sv(1.1,.18,-4.5),(t-12.7)/2.3,.55);if(st.lastBounce!==99){st.lastBounce=99;storySfx('rim')}}
- else if(t<19.5){const u=clamp((t-15)/2,0,1);h.position.set(1.1*u,0,2-6.1*u);hs=t<17?3:0;storyFace(h,1.1,-5);bp=t<17?sv(1.1,.18,-4.5):sv(1.3,.9,-4.3);hh=t>=17?bp.clone():null}
- else if(t<23){h.position.set(1.1,0,-4.1);f.position.set(5.8-(t-19.5)*.85,0,5-(t-19.5)*1.5);fs=1.9;storyFace(h,f.position.x,f.position.z);storyFace(f,h.position.x,h.position.z);bp=sv(1.35,1.12,-3.8);hh=bp.clone();caption=t>20.3?'AMIGO — Errou de novo? Passa aí.':''}
- else if(t<24){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(h,2.8,-.25);storyFace(f,1.1,-4.1);bp=storyBallPath(sv(1.35,1.12,-3.8),sv(2.8,1.3,-.6),t-23,.4);hh=sv(2.2,1.3,-2.8);fh=bp.clone()}
- else if(t<26){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(f,0,-8);bp=t<24.6?sv(2.8,1.4+(t-24)*.7,-.65):storyBallPath(sv(2.8,1.85,-.65),sv(0,3.08,-7.94),(t-24.6)/1.4,2.2);fh=t<24.6?bp.clone():sv(2.5,2.05,-1);storyFace(h,0,-8)}
+ else if(t<19.5){const u=storyEase((t-15)/2.2);h.position.set(1.1*u,0,2-6.1*u);hs=t<17.2?3:0;storyFace(h,1.1,-5);const pickup=storyEase((t-17.2)/.85);bp=sv(1.1,.12,-4.5).lerp(sv(1.1,1.05,-4.48),pickup);hh=t>=17.2?bp.clone():null}
+ else if(t<23){h.position.set(1.1,0,-4.1);f.position.set(5.8-(t-19.5)*.85,0,5-(t-19.5)*1.5);fs=1.9;storyFace(h,f.position.x,f.position.z);storyFace(f,h.position.x,h.position.z);bp=sv(1.1,1.05,-4.1).add(sv(0,0,.40).applyAxisAngle(sv(0,1,0),h.rotation.y));hh=bp.clone();caption=t>20.3?'AMIGO — Errou de novo? Passa aí.':''}
+ else if(t<24){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(h,2.8,-.25);storyFace(f,1.1,-4.1);bp=storyBallPath(st.passRelease||sv(1.35,1.12,-3.8),sv(2.8,1.3,-.6),t-23,.28);hh=t<23.25?h.position.clone().add(sv(0,1.3,.60).applyAxisAngle(sv(0,1,0),h.rotation.y)):null;fh=t>23.68?bp.clone():null}
+ else if(t<26){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(f,0,-8);bp=t<24.6?sv(2.8,1.3,-.6).lerp(sv(2.8,1.85,-.65),storyEase((t-24)/.6)):storyBallPath(st.friendRelease||sv(2.8,1.85,-.65),sv(0,3.08,-7.94),(t-24.6)/1.4,2.2);fh=t<24.6?bp.clone():t<24.95?sv(2.8,2.05,-.85):null;storyFace(h,0,-8)}
  else if(t<28){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(h,2.8,-.25);storyFace(f,1.1,-4.1);bp=storyBallPath(sv(0,3.08,-7.94),sv(0,.18,-7.1),(t-26)/2,.02);caption=t<27.5?'AMIGO — De primeira. Viu?':'VOCÊ — Para com isso.'}
  else {const u=clamp((t-28)/4,0,1);h.position.set(1.1+5.45*u,0,-4.1+8.1*u);f.position.set(2.8+4.7*u,0,-.25+4.25*u);hs=t<32?3.6:0;fs=t<32?2.5:0;storyFace(h,f.position.x,f.position.z);if(u<.8)storyFace(f,7.5,4.1);else storyFace(f,h.position.x,h.position.z);bp=sv(0,.18,-7.1);if(t>=31.5){hh=sv(f.position.x-.28,1.22,f.position.z+.12);caption=res>0?(res<2?'AMIGO — Ei! O que foi isso?!':'VOCÊ — Como... eu fiz isso?'):'AMIGO — Calma, cara!';if(res>0){c.bar.rotation.z=-.27*Math.min(1,res*2);c.bar.position.x=7.78+.18*Math.min(1,res*2);if(res>1.2){f.position.z+=Math.min(1.4,(res-1.2)*.85);h.position.x-=Math.min(.35,(res-1.2)*.4);storyFace(h,7.78,4);storyFace(f,h.position.x,h.position.z);hh=null}}}}
- storyPose(h,dt,hs,t,hh,t>11&&t<12.1);if(f.visible)storyPose(f,dt,fs,t,fh,t>24&&t<25.5);
+ storyPose(h,dt,hs,t,hh,(t>=10&&t<11.55)||(t>=17.2&&t<23));if(f.visible)storyPose(f,dt,fs,t,fh,t>23.68&&t<24.95);
+ // Actual skeletal contact determines possession and launch origin. Flight is ballistic between releases.
+ let owner=null,grip=null;if(t>=10&&t<11.2){owner=h;grip=storyGrip(h,true)}else if(t>=18.05&&t<23){owner=h;grip=storyGrip(h,true)}else if(t>=23.94&&t<24.6){owner=f;grip=storyGrip(f,true)}else if(t<10&&((t*1.6)%1<.08||(t*1.6)%1>.92)){owner=h;grip=storyGrip(h,false)}
+ if(grip){bp.lerp(grip,t<10?.75:1);if(t>=10&&t<11.2)st.heroRelease=bp.clone();if(t>=18.05&&t<23)st.passRelease=bp.clone();if(t>=23.94&&t<24.6)st.friendRelease=bp.clone();}
+ document.body.dataset.prologueBallOwner=owner===h?'hero':owner===f?'friend':'flight';document.body.dataset.prologueGripError=grip?bp.distanceTo(grip).toFixed(4):'none';
  ball.position.copy(bp);ball.rotation.set(t*3.6,t*.8,t*1.2);
  const focus=sv(h.position.x,1.4,h.position.z),cam=sv(0,2,5);
  if(t<4){cam.set(-4.5+.68*t,1.9,4.5-.45*t);focus.set(0,1.05,1.7)}
@@ -1113,7 +1119,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.14';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.15';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
