@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
 <meta name="theme-color" content="#10121b"/>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.9 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.10 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -640,8 +640,8 @@ const humanAssetSpec={hero:{slug:'casual-walker',lod:0},casual:{slug:'casual-wal
 const humanAssets=new Map(),humanPools=new Map();
 let humanClone=null,humanAssetClock=0,humanAssetsStarted=false;
 function humanRole(n){if(n.profession==='entregador'||n.profession==='segurança')return 'worker';return ['casual','hiker','walker'][n.id%3]}
-function makeDetailedHuman(asset,role){const root=humanClone(asset.scene),mixer=new THREE.AnimationMixer(root),clips={};root.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(root),height=bounds.max.y-bounds.min.y;if(!Number.isFinite(height)||height<.5||height>4)throw new Error('Invalid character height');const visual=new THREE.Group(),scale=1.82/height;root.scale.multiplyScalar(scale);root.position.y-=bounds.min.y*scale;visual.add(root);root.traverse(o=>{if(o.isMesh){o.castShadow=role==='hero'||!mobileGPU;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});for(const clip of asset.animations){const name=clip.name.toLowerCase();if(['idle','walk','wave','look_around'].includes(name))clips[name]=mixer.clipAction(clip);}if(!clips.idle||!clips.walk)throw new Error('Character missing animation');clips.idle.play();return {root:visual,mixer,clips,active:'idle',role,owner:null,pose:0,hand:root.getObjectByName('hand_R')||null};}
-function animateDetailedHuman(h,dt,speed,airborne,punch){const moving=speed>.18&&!airborne;h.idleClock=moving||airborne||punch>0?0:(h.idleClock||0)+dt;const desired=moving?'walk':(!airborne&&h.clips.look_around&&h.idleClock%15>10?'look_around':'idle');if(h.active!==desired){const old=h.clips[h.active],next=h.clips[desired];next.reset().setEffectiveWeight(1).play();old.crossFadeTo(next,.32,false);h.active=desired;}h.smoothedSpeed=(h.smoothedSpeed||0)+(speed-(h.smoothedSpeed||0))*Math.min(1,dt*10);h.clips.walk.setEffectiveTimeScale(clamp(h.smoothedSpeed/1.3,.65,2.45));h.mixer.update(dt);const lean=airborne?.12:punch>0?.08*clamp(punch*3,0,1):0;h.pose+=(lean-h.pose)*Math.min(1,dt*7);h.root.rotation.x=-h.pose;}
+function makeDetailedHuman(asset,role){const root=humanClone(asset.scene),mixer=new THREE.AnimationMixer(root),clips={};root.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(root),height=bounds.max.y-bounds.min.y;if(!Number.isFinite(height)||height<.5||height>4)throw new Error('Invalid character height');const visual=new THREE.Group(),scale=1.82/height;root.scale.multiplyScalar(scale);root.position.y-=bounds.min.y*scale;visual.add(root);root.traverse(o=>{if(o.isMesh){o.castShadow=role==='hero'||!mobileGPU;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});for(const clip of asset.animations){const name=clip.name.toLowerCase();if(['idle','walk','run','wave','look_around','dribble','shoot','pass'].includes(name))clips[name]=mixer.clipAction(clip);}if(!clips.idle||!clips.walk)throw new Error('Character missing animation');clips.idle.play();return {root:visual,mixer,clips,active:'idle',role,owner:null,pose:0,hand:root.getObjectByName('hand_R')||null};}
+function animateDetailedHuman(h,dt,speed,airborne,punch){const moving=speed>.18&&!airborne;h.idleClock=moving||airborne||punch>0?0:(h.idleClock||0)+dt;const desired=moving?(h.clips.run&&speed>(h.active==='run'?2.45:2.85)?'run':'walk'):(!airborne&&h.clips.look_around&&h.idleClock%15>10?'look_around':'idle');if(h.active!==desired){const old=h.clips[h.active],next=h.clips[desired];next.reset().setEffectiveWeight(1).play();old.crossFadeTo(next,.32,false);h.active=desired;}h.smoothedSpeed=(h.smoothedSpeed||0)+(speed-(h.smoothedSpeed||0))*Math.min(1,dt*10);h.clips.walk.setEffectiveTimeScale(clamp(h.smoothedSpeed/1.3,.65,2.45));if(h.clips.run)h.clips.run.setEffectiveTimeScale(clamp(h.smoothedSpeed/3.2,.75,1.4));h.mixer.update(dt);const lean=airborne?.12:punch>0?.08*clamp(punch*3,0,1):0;h.pose+=(lean-h.pose)*Math.min(1,dt*7);h.root.rotation.x=-h.pose;}
 function acquireDetailedHuman(g,role){if(g.userData.detailedHuman)return true;const asset=humanAssets.get(role);if(!asset||!humanClone)return false;try{let pool=humanPools.get(role);if(!pool){pool=[];humanPools.set(role,pool)}let h=pool.find(x=>!x.owner);if(!h){h=makeDetailedHuman(asset,role);pool.push(h)}h.owner=g;g.add(h.root);g.userData.detailedHuman=h;g.userData.rig.figure.visible=false;return true}catch(e){console.warn('Character fallback',role,e);humanAssets.delete(role);return false}}
 function releaseDetailedHuman(g){const h=g.userData.detailedHuman;if(!h)return;g.remove(h.root);h.owner=null;g.userData.detailedHuman=null;g.userData.rig.figure.visible=true;}
 function updateHumanAssets(dt){humanAssetClock+=dt;if(humanAssetClock<.45)return;humanAssetClock=0;const max=qualityMode===1?3:mobileGPU?7:14;const range=qualityMode===1?13:mobileGPU?24:36;const selected=npcs.filter(n=>!inside&&humanAssets.has(humanRole(n))&&dist(n.pos,player.pos)<range+(n.mesh.userData.detailedHuman?4:0)).sort((a,b)=>dist(a.pos,player.pos)-dist(b.pos,player.pos)).slice(0,max);const keep=new Set(selected);for(const n of npcs)if(n.mesh.userData.detailedHuman&&!keep.has(n))releaseDetailedHuman(n.mesh);for(const n of selected)acquireDetailedHuman(n.mesh,humanRole(n));document.body.dataset.detailedPeople=String(npcs.filter(n=>n.mesh.userData.detailedHuman).length+Number(!!player.mesh.userData.detailedHuman));}
@@ -918,7 +918,7 @@ function storyPose(m,dt,speed,t,hand=null,both=false){
  animateHuman(m,dt,speed>0?actual:0,t*6);m.updateMatrixWorld(true);
  if(hand&&h){let maxError=0;for(const side of both?['r','l']:['r']){const offset=both?sv(side==='r'?-.09:.09,0,0).applyAxisAngle(sv(0,1,0),m.rotation.y):sv(0,0,0);const e=storyArm(h,side,hand.clone().add(offset),m);if(e!==null)maxError=Math.max(maxError,e)}document.body.dataset.prologueIKError=maxError.toFixed(4)}
  else if(hand){const rig=m.userData.rig;rig.arms[1].shoulder.rotation.x=-1.05;rig.arms[1].elbow.rotation.x=-.65;}
- if(h){const head=h.root.getObjectByName('head'),jaw=h.root.getObjectByName('jaw');if(head){const pitch=hand?.y<1.2?.10:0;head.rotateX(pitch);head.updateMatrixWorld(true)}
+ if(h){const head=h.root.getObjectByName('head'),jaw=h.root.getObjectByName('jaw');if(head){const pitch=hand&&hand.y<1.2?.10:0;head.rotateX(pitch);head.updateMatrixWorld(true)}
  // Only animate the jaw if actual recorded dialogue is playing; no pretend facial capture.
  const cue=voiceSource&&story?.activeVoice,buf=cue&&voiceBuffer.get(cue.name);
  if(jaw&&buf&&((m===court.hero)===cue.name.startsWith('protagonista'))){const data=buf.getChannelData(0),at=Math.floor((voiceContext.currentTime-cue.started+cue.offset)*buf.sampleRate);let power=0,count=0;for(let i=Math.max(0,at-192);i<Math.min(data.length,at+192);i+=4){power+=data[i]*data[i];count++}const amount=clamp(Math.sqrt(power/Math.max(1,count))*1.8,0,.24);const axis=sv(1,0,0).applyQuaternion(jaw.getWorldQuaternion(new THREE.Quaternion()).invert());jaw.rotateOnAxis(axis,amount);}}
@@ -936,32 +936,42 @@ const prologueVoicePlan=[
  ['amigo_04',.08,1.881,'AMIGO — Ei! O que foi isso?!'],
  ['protagonista_02',2.08,3.866,'VOCÊ — Como... eu fiz isso?']
 ];
-let voiceLoad=null,voiceBuffer=new Map(),voiceSource=null,voiceContext=null;
+let voiceLoad=null,voiceBuffer=new Map(),voiceSource=null,voiceContext=null,voiceGain=null;
+const voiceFailures=new Map();
 async function loadPrologueVoices(){
  if(voiceLoad)return voiceLoad;
+ if(!soundEnabled||voiceBuffer.size===6)return;
+ const audio=window.dominioAudio,ctx=audio.ctx||audio.unlock();if(!ctx)return;voiceContext=ctx;
  voiceLoad=(async()=>{document.body.dataset.prologueVoices='loading';try{
  const base=new URL('./assets/audio/prologue/',location.href);
  const res=await fetch(new URL('manifest.json',base),{signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});
- if(!res.ok)throw Error('Optional dialogue manifest absent');
+ if(!res.ok)throw Error('Manifest HTTP '+res.status);
  const manifest=await res.json();if(manifest.version!==1||!Array.isArray(manifest.files)||!prologueVoiceFiles.every(n=>manifest.files.some(f=>f.file===n+'.mp3')))throw Error('Invalid dialogue manifest');
- const audio=window.dominioAudio,ctx=audio.ctx||audio.unlock();if(!ctx)throw Error('Audio unavailable');voiceContext=ctx;
- await Promise.all(prologueVoiceFiles.map(async n=>{try{const response=await fetch(new URL(n+'.mp3',base),{signal:AbortSignal.timeout?AbortSignal.timeout(10000):undefined});if(!response.ok)throw Error('Asset unavailable');const bytes=await response.arrayBuffer();if(bytes.byteLength>1000000)throw Error('Oversized voice');const decoded=await ctx.decodeAudioData(bytes);if(decoded.duration>0&&decoded.duration<10)voiceBuffer.set(n,decoded)}catch(e){}}));
- document.body.dataset.prologueVoices=voiceBuffer.size?'ready:'+voiceBuffer.size:'fallback';
- }catch(e){document.body.dataset.prologueVoices='fallback';}})();return voiceLoad;
+ voiceFailures.delete('manifest');
+ await Promise.all(prologueVoiceFiles.map(async n=>{if(voiceBuffer.has(n))return;try{
+ const response=await fetch(new URL(n+'.mp3',base),{signal:AbortSignal.timeout?AbortSignal.timeout(10000):undefined});if(!response.ok)throw Error('HTTP '+response.status);
+ const bytes=await response.arrayBuffer();if(!bytes.byteLength||bytes.byteLength>1000000)throw Error('Invalid voice size');
+ const expected=prologueVoicePlan.find(c=>c[0]===n)[2],decoded=await ctx.decodeAudioData(bytes);
+ if(Math.abs(decoded.duration-expected)>.25)throw Error('Unexpected duration '+decoded.duration.toFixed(3));
+ voiceBuffer.set(n,decoded);voiceFailures.delete(n);
+ }catch(e){voiceFailures.set(n,String(e.message||e));}}));
+ document.body.dataset.prologueVoices=voiceBuffer.size===6?'ready:6':voiceBuffer.size?'partial:'+voiceBuffer.size:'fallback';
+ }catch(e){voiceFailures.set('manifest',String(e.message||e));document.body.dataset.prologueVoices='fallback';}
+ finally{document.body.dataset.prologueVoiceErrors=JSON.stringify(Object.fromEntries(voiceFailures));voiceLoad=null;}})();return voiceLoad;
 }
-function stopPrologueVoice(){if(voiceSource){try{voiceSource.stop()}catch(e){}voiceSource=null}}
+function stopPrologueVoice(){if(voiceSource){const node=voiceSource;voiceSource=null;try{node.stop()}catch(e){}try{node.disconnect();voiceGain?.disconnect()}catch(e){}voiceGain=null}if(story)story.activeVoice=null;document.body.dataset.prologueVoice='';}
 function tickPrologueDialogue(st,t,res){
  const plan=res>0?prologueVoicePlan.slice(4):prologueVoicePlan.slice(0,4),clock=res>0?res:t;
  const cue=plan.find(q=>clock>=q[1]&&clock<q[1]+q[2]+.12);
- if(!cue)return '';
+ if(!cue){if(voiceSource)stopPrologueVoice();return '';}
  const [name,at,duration,caption]=cue;const offset=clock-at;
- if(soundEnabled&&!st.spoken.has(name)&&voiceBuffer.has(name)&&voiceContext?.state==='running'&&offset<.45){
- try{stopPrologueVoice();const node=voiceContext.createBufferSource(),gain=voiceContext.createGain();node.buffer=voiceBuffer.get(name);gain.gain.value=.80;node.connect(gain).connect(window.dominioAudio.output);node.onended=()=>{if(voiceSource===node)voiceSource=null;node.disconnect();gain.disconnect()};node.start(0,Math.min(offset,node.buffer.duration-.01));voiceSource=node;st.activeVoice={name,started:voiceContext.currentTime,offset};st.spoken.add(name);document.body.dataset.prologueVoice=name;}catch(e){}
+ if(soundEnabled&&!st.spoken.has(name)&&voiceBuffer.has(name)&&voiceContext?.state==='running'&&offset<duration-.18&&!document.hidden){
+ try{stopPrologueVoice();const node=voiceContext.createBufferSource(),gain=voiceContext.createGain();node.buffer=voiceBuffer.get(name);gain.gain.value=.80;node.connect(gain).connect(window.dominioAudio.output);node.onended=()=>{if(voiceSource===node)voiceSource=null;node.disconnect();gain.disconnect()};node.start(0,Math.min(offset,node.buffer.duration-.01));voiceSource=node;voiceGain=gain;st.activeVoice={name,started:voiceContext.currentTime,offset};st.spoken.add(name);document.body.dataset.prologueVoice=name;document.body.dataset.prologuePlayed=String(st.spoken.size);}catch(e){}
  }
  return caption;
 }
 
-function beginStory(){if(story||running)return;let seen=false;try{seen=localStorage.getItem(storyKey)==='seen'}catch(e){}const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;story={time:0,full:(!seen||new URLSearchParams(location.search).get('prologue')==='1')&&!reduced,shot:-1,press:0,resolve:0,lastBounce:-1,spoken:new Set(),exposure:renderer.toneMappingExposure};$('welcome').style.display='none';document.body.classList.remove('menuActive');document.body.classList.add('storyActive');$('storyScene').hidden=false;$('storyFade').style.opacity='1';$('storyLocation').textContent=story.full?'NOVA AURORA  /  ANTES DE TUDO':'NOVA AURORA';$('storyCaption').textContent='';$('storyAction').hidden=true;for(const k in keys)keys[k]=false;joy.x=joy.y=0;player.mesh.position.copy(player.pos);player.mesh.rotation.y=yaw+Math.PI;prev=performance.now();if(story.full&&!court)court=makeCourt();if(story.full&&soundEnabled)loadPrologueVoices();if(!story.full)startAmbient()}
+function beginStory(){if(story||running)return;let seen=false;try{seen=localStorage.getItem(storyKey)==='seen'}catch(e){}const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;story={time:0,full:(!seen||new URLSearchParams(location.search).get('prologue')==='1')&&!reduced,shot:-1,press:0,resolve:0,lastBounce:-1,spoken:new Set(),exposure:renderer.toneMappingExposure};$('welcome').style.display='none';document.body.classList.remove('menuActive');document.body.classList.add('storyActive');$('storyScene').hidden=false;$('storyFade').style.opacity='1';$('storyLocation').textContent=story.full?'NOVA AURORA  /  ANTES DE TUDO':'NOVA AURORA';$('storyCaption').textContent='';$('storyAction').hidden=true;for(const k in keys)keys[k]=false;joy.x=joy.y=0;player.mesh.position.copy(player.pos);player.mesh.rotation.y=yaw+Math.PI;prev=performance.now();if(story.full&&!court)court=makeCourt();if(story.full&&soundEnabled&&voiceBuffer.size!==6)loadPrologueVoices();document.body.dataset.prologuePlayed='0';if(!story.full)startAmbient()}
 function endStory(){if(!story)return;stopPrologueVoice();try{localStorage.setItem(storyKey,'seen')}catch(e){}renderer.toneMappingExposure=story.exposure;story=null;if(court){releaseDetailedHuman(court.hero);releaseDetailedHuman(court.friend);court.world.remove(court.hero,court.friend);court=null} $('storyAction').hidden=true;$('storyScene').classList.remove('qte');$('storyScene').hidden=true;document.body.classList.remove('storyActive');for(const k in keys)keys[k]=false;joy.x=joy.y=0;const target=player.pos.clone();target.y+=1.45;camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*zoom+Math.cos(yaw)*.62,target.y+Math.sin(pitch)*zoom+.30,target.z+Math.cos(yaw)*Math.cos(pitch)*zoom-Math.sin(yaw)*.62);camera.lookAt(target);running=true;prev=performance.now();startAmbient();post('Nova Aurora está nas suas mãos.','☼');}
 $('storySkip').onclick=endStory;
 function storyPress(){if(!story?.full||story.time<32||story.resolve>0)return;story.press=Math.min(8,story.press+1);$('storyMeter').firstElementChild.style.width=(story.press/8*100)+'%';if(story.press===8){story.resolve=.001;storySfx('power');$('storyAction').hidden=true;$('storyScene').classList.remove('qte')}}
@@ -975,7 +985,7 @@ function renderCourtFrame(world){
  const size=renderer.getDrawingBufferSize(new THREE.Vector2());document.body.dataset.prologueViewport=w+'x'+h+':'+size.x+'x'+size.y;
 }
 function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const target=player.pos.clone();target.y+=1.45;camera.position.set(target.x+.62,target.y+1,target.z+5.2);camera.lookAt(target);$('storyFade').style.opacity=String(1-clamp(story.time/.6,0,1));applyWorldLight(solarState(gameTime),false);renderRadiance();if(story.time>=1.2)endStory();return}
- const st=story,c=court;st.time=Math.min(32,st.time+dt);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
+ const st=story,c=court;if(document.hidden)return;st.time=Math.min(32,st.time+dt);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
  h.position.set(0,0,2);f.position.set(5.8,0,5);f.visible=t>=19.5;storyFace(h,0,-8);storyFace(f,0,2);
  let bp=sv(.36,1.1,1.6),hh=null,fh=null,hs=0,fs=0,caption='';
  if(t<10){const beat=(t*1.85)%1;bp.set(.38,.19+.97*Math.abs(Math.cos(beat*Math.PI)),1.5);hh=sv(.38,Math.max(.70,bp.y+.12),1.5);const count=Math.floor(t*1.85);if(beat>.46&&beat<.65&&st.lastBounce!==count){st.lastBounce=count;storySfx('bounce')}}
@@ -1039,7 +1049,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.9';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.10';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
@@ -1049,7 +1059,7 @@ function renderRelease(state,published,repository,manual){const available=state=
 async function checkPublishedBuild(manual=false,apply=false){if(updateChecking)return;if(!manual&&Date.now()-lastUpdateCheck<60000)return;updateChecking=true;lastUpdateCheck=Date.now();if(manual)$('updateStatus').textContent='Buscando atualizações…';try{const index=new URL('./index.html',location.href),root=new URL('./',index);const repositoryURL='https://raw.githubusercontent.com/insitu-lab/dominio/main/index.html';const results=await Promise.allSettled([probeBuild(index),probeBuild(root),probeBuild(repositoryURL)]);const good=results.slice(0,2).filter(r=>r.status==='fulfilled').map(r=>r.value).sort((a,b)=>compareBuild(b.build,a.build));const published=good[0]||null,repository=results[2].status==='fulfilled'?results[2].value:null;const state=releaseState(installedVersion,published?.build,repository?.build);renderRelease(state,published,repository,manual);if(apply&&state==='available'&&updateTarget){const u=new URL(updateTarget);if(u.origin!==location.origin)throw Error('Origem inválida');if(running)saveProgress(true);u.searchParams.set('v',latestVersion);u.searchParams.set('refresh',String(Date.now()));location.replace(u.href);}}catch(e){renderRelease('unknown',null,null,manual)}finally{updateChecking=false}}
 $('checkUpdate').onclick=()=>checkPublishedBuild(true,!!updateTarget);$('journalUpdate').onclick=()=>checkPublishedBuild(true);$('dismissUpdate').onclick=()=>{$('gameUpdate').hidden=true};$('applyUpdate').onclick=()=>checkPublishedBuild(true,true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPublishedBuild()});window.addEventListener('focus',()=>checkPublishedBuild());window.addEventListener('pageshow',()=>checkPublishedBuild());setTimeout(()=>checkPublishedBuild(),3500);setInterval(()=>{if(!document.hidden)checkPublishedBuild()},90000);
-avenueReady.then(result=>{document.body.dataset.photomaterials=result.filter(Boolean).length});loadAvenueSky();loadHumanAssets();
+avenueReady.then(result=>{document.body.dataset.photomaterials=result.filter(Boolean).length});loadAvenueSky();loadHumanAssets();if(soundEnabled&&window.dominioAudio.ctx)loadPrologueVoices();
 </script>
 </body>
 </html>
