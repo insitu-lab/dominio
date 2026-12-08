@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "language": "pt-BR",
+  "files": [
+    {
+      "file": "amigo_01.mp3",
+      "duration": 2.926,
+      "sha256": "9b7cc420096eec50655924768318c241531301123300a28811c0c536ef7f5c5d",
+      "text": "Errou de novo? Passa aí."
+    },
+    {
+      "file": "amigo_02.mp3",
+      "duration": 2.116,
+      "sha256": "38673cd30112a3b72fd36d37c94a3082ad99ea97fe98a82f9419df741904948e",
+      "text": "De primeira. Viu?"
+    },
+    {
+      "file": "amigo_03.mp3",
+      "duration": 1.724,
+      "sha256": "0865528906fcd2a6777dcccdf5c2e032fc10d46ea47ea66b25c5e9cf33eff45d",
+      "text": "Calma, cara!"
+    },
+    {
+      "file": "amigo_04.mp3",
+      "duration": 1.881,
+      "sha256": "4ab689ddc15e162a7bee23771ec737910b625848bca4f6470fb5223384c79995",
+      "text": "Ei! O que foi isso?!"
+    },
+    {
+      "file": "protagonista_01.mp3",
+      "duration": 1.411,
+      "sha256": "bec3c01328eb47d9b727fc5b0ebc62ec5a218924ec75b077d693cb7ba915fb74",
+      "text": "Para com isso."
+    },
+    {
+      "file": "protagonista_02.mp3",
+      "duration": 3.866,
+      "sha256": "e9c325c96500b6b7d4b36047fd3f50134e31d76c9deb955a1c9d2c40ecd0b711",
+      "text": "Como... eu fiz isso?"
+    }
+  ]
+}
