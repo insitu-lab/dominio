@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="DOMÍNIO"/>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{document.documentElement.dataset.pwa='registered';r.update().catch(()=>{})}).catch(e=>{document.documentElement.dataset.pwa='failed';console.warn('PWA registration',e)}))}</script>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.31 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.32 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -673,6 +673,7 @@ async function loadCinematicCast(loader){
   if(!['jawOpen','eyeBlinkLeft','browDownLeft'].every(n=>targets.has(n)))throw Error('Required face morphs unavailable');
   if(!capturedMotion||!capturedMotionModule)throw Error('Capture pipeline unavailable');
   const shoot=capturedMotionModule.bakeCapturedClip(THREE,asset,humanClone,capturedMotion.shoot,'shoot');asset.animations.push(shoot);
+  try{const run=capturedMotionModule.bakeCapturedClip(THREE,asset,humanClone,capturedMotion.run,'run');asset.animations=asset.animations.filter(a=>a.name.toLowerCase()!=='run');asset.animations.push(run);document.body.dataset.castRun='captured'}catch(e){console.warn('Captured run fallback',e)}
   if(!['idle','walk','run','shoot'].every(n=>asset.animations.some(c=>c.name.toLowerCase()===n)))throw Error('Required cast clips unavailable');
   if(role==='castHero'&&variant==='urban'&&new URLSearchParams(location.search).get('hoodie')!=='0'){
    document.body.dataset.heroHoodie='loading';try{
@@ -1016,11 +1017,50 @@ function storyArm(h,side,target,m){
  const aim=(bone,child,point)=>{const p=bone.getWorldPosition(sv(0,0,0)),from=child.getWorldPosition(sv(0,0,0)).sub(p).normalize(),to=point.clone().sub(p).normalize();if(from.lengthSq()<.5||to.lengthSq()<.5)return;const q=new THREE.Quaternion().setFromUnitVectors(from,to),parent=bone.parent.getWorldQuaternion(new THREE.Quaternion());bone.quaternion.premultiply(parent.clone().invert().multiply(q).multiply(parent));bone.updateMatrixWorld(true)};
  aim(upper,lower,elbow);aim(lower,hand,goal);return hand.getWorldPosition(sv(0,0,0)).distanceTo(target);
 }
+// Contact-aware leg solver. Measure the uncorrected animation before imposing
+// world-space stance locks; release locks rather than overextend knees.
+function groundStoryActor(h,m,dt,speed,performing){
+ const V=sv,ground=.06,hero=m===court.hero,key=hero?'heroGround':'friendGround';
+ const state=m.userData.groundState||(m.userData.groundState={feet:{},lastRoot:m.position.clone(),lastYaw:m.rotation.y,steps:0,maxSlip:0,rest:0});
+ const yawDelta=Math.abs(Math.atan2(Math.sin(m.rotation.y-state.lastYaw),Math.cos(m.rotation.y-state.lastYaw)));
+ const reset=m.position.distanceTo(state.lastRoot)>.35||yawDelta>.42||performing;
+ state.lastRoot.copy(m.position);state.lastYaw=m.rotation.y;
+ const legs=['L','R'].map(side=>{const a=rigBone(h.root,'thigh_'+side),b=rigBone(h.root,'calf_'+side),c=rigBone(h.root,'foot_'+side),toe=rigBone(h.root,'toe_'+side);if(!a||!b||!c)return null;const p=c.getWorldPosition(V(0,0,0)),q=toe?toe.getWorldPosition(V(0,0,0)):p.clone();return {side,a,b,c,toe,p,sole:Math.min(p.y,q.y)}}).filter(Boolean);
+ if(legs.length!==2)return;
+ // Calibrate minimum ankle/toe height from the loaded rig, not a guessed bone length.
+ const low=Math.min(...legs.map(l=>l.sole));
+ if(state.floor===undefined)state.floor=low;
+ if(!performing)state.floor=Math.min(state.floor,low);
+ const correction=clamp(ground+.035-state.floor,-.11,.11);
+ h.root.position.y+=correction;m.updateMatrixWorld(true);
+ const aim=(bone,child,target,w)=>{const origin=bone.getWorldPosition(V(0,0,0)),a=child.getWorldPosition(V(0,0,0)).sub(origin).normalize(),b=target.clone().sub(origin).normalize();if(a.lengthSq()<.5||b.lengthSq()<.5)return;const world=new THREE.Quaternion().setFromUnitVectors(a,b),parent=bone.parent.getWorldQuaternion(new THREE.Quaternion()),q=parent.clone().invert().multiply(world).multiply(parent).multiply(bone.quaternion);bone.quaternion.slerp(q,w);bone.updateMatrixWorld(true)};
+ let locked=0,maxError=0;
+ for(const l of legs){
+  const p=l.c.getWorldPosition(V(0,0,0)),toe=l.toe?l.toe.getWorldPosition(V(0,0,0)):p.clone(),sole=Math.min(p.y,toe.y),f=state.feet[l.side]||(state.feet[l.side]={raw:p.clone(),weight:0,lock:null,age:0});
+  const vy=(p.y-f.raw.y)/Math.max(.016,dt);f.raw.copy(p);
+  const near=sole<=ground+.10,release=sole>ground+.15||vy>.45;
+  if(reset||release||f.lock&&f.lock.distanceTo(p)>.19||f.age>(speed>.25?.55:1.3)){f.lock=null;f.age=0}
+  if(!performing&&!reset&&!f.lock&&near&&vy<.24&&f.weight<.35){
+   f.lock=p.clone();f.lock.y+=clamp(ground+.035-sole,-.08,.08);f.age=0;
+   if(speed>.28){state.steps++;playCourtFoley('step',p,clamp(speed/3.2,.4,1));}
+  }
+  f.age+=dt;f.weight+=(Number(!!f.lock)-f.weight)*(1-Math.exp(-dt*18));
+  if(!f.lock||f.weight<.02)continue;
+  const a=l.a.getWorldPosition(V(0,0,0)),b=l.b.getWorldPosition(V(0,0,0)),c=l.c.getWorldPosition(V(0,0,0)),l1=a.distanceTo(b),l2=b.distanceTo(c),delta=f.lock.clone().sub(a),len=delta.length();if(len<.001||l1<.02||l2<.02)continue;
+  const dir=delta.divideScalar(len),reach=clamp(len,Math.abs(l1-l2)+.003,(l1+l2)*.98);
+  const along=(l1*l1+reach*reach-l2*l2)/(2*reach),height=Math.sqrt(Math.max(0,l1*l1-along*along)),pole=b.clone().sub(a);pole.addScaledVector(dir,-pole.dot(dir));if(pole.lengthSq()<.00001){pole.copy(V(0,0,1).applyAxisAngle(V(0,1,0),m.rotation.y));pole.addScaledVector(dir,-pole.dot(dir))}if(pole.lengthSq()<.00001)continue;pole.normalize();
+  const knee=a.clone().addScaledVector(dir,along).addScaledVector(pole,height),goal=a.clone().addScaledVector(dir,reach);
+  aim(l.a,l.b,knee,f.weight);aim(l.b,l.c,goal,f.weight);
+  const error=l.c.getWorldPosition(V(0,0,0)).distanceTo(f.lock);maxError=Math.max(maxError,error);locked++;
+ }
+ state.maxSlip=Math.max(state.maxSlip,maxError);
+ document.body.dataset[key]=JSON.stringify({locked,error:+maxError.toFixed(3),steps:state.steps,peak:+state.maxSlip.toFixed(3)});
+}
 function storyPose(m,dt,speed,t,hand=null,both=false){
  let h=m.userData.detailedHuman;const castRole=m===court.hero?'castHero':'castFriend';if(!h){acquireDetailedHuman(m,humanAssets.has(castRole)?castRole:(m===court.hero?'hero':'hiker'));h=m.userData.detailedHuman}document.body.dataset[m===court.hero?'heroActor':'friendActor']=h?.role||'fallback';
  const prev=m.userData.storyPrev;const actual=prev?Math.min(4.5,m.position.distanceTo(prev)/Math.max(.001,dt)):0;m.userData.storyPrev=m.position.clone();
  // Movement uses actual travel, capped within the existing walk clip's useful range.
- const shot=m===court.hero?t>=10.15&&t<12.65:m===court.friend&&t>=24.0&&t<25.95;const captured=h&&shot&&h.clips.shoot?'shoot':null;if(h){animateDetailedHuman(h,dt,speed>0?actual:0,false,0,captured);const hero=m===court.hero,dribble=hero&&t<10,beat=(t*1.6)%1,effort=dribble?.10+.035*Math.cos(beat*Math.PI*2):0;const bend=dribble?.055+effort*.25:0;h.root.rotation.x=-(effort+Math.min(.13,actual*.027));h.root.position.y=-bend;h.root.rotation.z=dribble?.024*Math.sin(beat*Math.PI*2):0;const spine=rigBone(h.root,'spine')||h.root.getObjectByName('Spine');if(spine&&dribble)spine.rotateX(.045+.035*Math.sin(beat*Math.PI*2));}else animateHuman(m,dt,speed>0?actual:0,t*6);m.updateMatrixWorld(true);if(h){document.body.dataset[m===court.hero?'heroMotion':'friendMotion']=h.active;}
+ const shot=m===court.hero?t>=10.15&&t<12.65:m===court.friend&&t>=24.0&&t<25.95;const captured=h&&shot&&h.clips.shoot?'shoot':null;if(h){animateDetailedHuman(h,dt,speed>0?actual:0,false,0,captured);const hero=m===court.hero,dribble=hero&&t<10,beat=(t*1.6)%1,effort=dribble?.10+.035*Math.cos(beat*Math.PI*2):0;const bend=dribble?.055+effort*.25:0;h.root.rotation.x=-(effort+Math.min(.13,actual*.027));h.root.position.y=-bend;h.root.rotation.z=dribble?.024*Math.sin(beat*Math.PI*2):0;const spine=rigBone(h.root,'spine')||h.root.getObjectByName('Spine');if(spine&&dribble)spine.rotateX(.045+.035*Math.sin(beat*Math.PI*2));}else animateHuman(m,dt,speed>0?actual:0,t*6);m.updateMatrixWorld(true);if(h){groundStoryActor(h,m,dt,actual,!!captured);document.body.dataset[m===court.hero?'heroMotion':'friendMotion']=h.active;}
  if(hand&&h){let maxError=0;for(const side of both?['r','l']:['r']){const offset=both?sv(side==='r'?-.09:.09,0,0).applyAxisAngle(sv(0,1,0),m.rotation.y):sv(0,0,0);const e=storyArm(h,side,hand.clone().add(offset),m);if(e!==null)maxError=Math.max(maxError,e)}document.body.dataset.prologueIKError=maxError.toFixed(4)}
  else if(hand){const rig=m.userData.rig;rig.arms[1].shoulder.rotation.x=-1.05;rig.arms[1].elbow.rotation.x=-.65;}
  if(h)performStoryFace(h,m,dt,t,hand);
@@ -1066,10 +1106,37 @@ function startCourtAudio(){
 function stopCourtAudio(){const a=courtAudio;courtAudio=null;if(!a)return;try{a.src.stop();a.src.disconnect();a.filter.disconnect();a.gain.disconnect();window.dominioAudio.output.disconnect(a.meter);a.meter.disconnect()}catch(e){}}
 function tickCourtAudio(st){
  if(!soundEnabled)return;if(!courtAudio)startCourtAudio();const a=courtAudio;if(!a)return;
- const now=performance.now();if(now-a.at<250)return;a.at=now;a.meter.getFloatTimeDomainData(a.samples);let energy=0;for(const v of a.samples)energy+=v*v;const rms=Math.sqrt(energy/a.samples.length);a.peak=Math.max(a.peak,rms);
+ const now=performance.now();const time=st.presentation||0;if(time>(st.nextBreath||1.4)){st.nextBreath=time+2.4;playCourtFoley('breath',court?.hero?.position,.55)}if(time>(st.nextBird||3.2)){st.nextBird=time+6.8;playCourtFoley('bird',sv(-10,4,-9),.65)}if(now-a.at<250)return;a.at=now;a.meter.getFloatTimeDomainData(a.samples);let energy=0;for(const v of a.samples)energy+=v*v;const rms=Math.sqrt(energy/a.samples.length);a.peak=Math.max(a.peak,rms);
  document.body.dataset.courtAudio=JSON.stringify({state:a.ctx.state,rms:+rms.toFixed(5),peak:+a.peak.toFixed(5),voice:document.body.dataset.prologueVoice||'',seconds:+(st.presentation||0).toFixed(2)});
 }
-function storySfx(kind){if(!soundEnabled)return;try{const b=window.dominioAudio;if(kind==='bounce'){b.noise(.075,.07,250);b.tone(85,.045,.09,45)}else if(kind==='rim'){b.tone(510,.04,.17,340);b.noise(.12,.025,2500)}else if(kind==='power'){b.tone(65,.13,.6,28);b.noise(.24,.065,500)}}catch(e){}}
+// Original synthesized Foley, spatialized relative to the camera. Reusable
+// buffers prevent per-impact allocation; these are placeholders for recordings.
+const courtFoley=new Map();
+function playCourtFoley(kind,position,force=1){
+ if(!soundEnabled||!courtAudio||courtAudio.ctx.state!=='running')return;
+ try{const ctx=courtAudio.ctx,bus=window.dominioAudio,rate=ctx.sampleRate;
+  const durations={step:.15,bounce:.19,rim:.42,power:.55,breath:.65,bird:.38};const duration=durations[kind];if(!duration)return;
+  let buffer=courtFoley.get(kind);if(!buffer||buffer.sampleRate!==rate){
+   buffer=ctx.createBuffer(1,Math.ceil(rate*duration),rate);const data=buffer.getChannelData(0);let low=0,seed=17+kind.length;
+   for(let i=0;i<data.length;i++){const t=i/rate;seed=Math.imul(seed,1664525)+1013904223|0;const n=(seed>>>0)/2147483648-1;low=.91*low+.09*n;let v=0;
+    if(kind==='step')v=(.55*low+.12*n+.33*Math.sin(2*Math.PI*92*t))*Math.exp(-28*t);
+    else if(kind==='bounce')v=(.7*Math.sin(2*Math.PI*(112*t-95*t*t))+.3*low+.07*n)*Math.exp(-24*t);
+    else if(kind==='rim')v=(.38*Math.sin(2*Math.PI*510*t)+.22*Math.sin(2*Math.PI*783*t)+.12*Math.sin(2*Math.PI*1129*t)+.14*n)*Math.exp(-12*t);
+    else if(kind==='power')v=(.65*Math.sin(2*Math.PI*(65*t-30*t*t))+.35*low)*Math.exp(-7*t);
+    else if(kind==='breath')v=(.8*low+.2*n)*Math.sin(Math.PI*t/duration)**2;
+    else if(kind==='bird')v=.25*Math.sin(2*Math.PI*(2100*t+400*t*t)+3*Math.sin(t*22))*Math.sin(Math.PI*t/duration)**3;
+    data[i]=v;
+   }courtFoley.set(kind,buffer);
+  }
+  const src=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;src.buffer=buffer;src.playbackRate.value=.94+Math.random()*.12;
+  const relative=position?position.clone().sub(camera.position):sv(0,0,0),distance=relative.length(),right=sv(1,0,0).applyQuaternion(camera.quaternion);
+  const levels={step:.25,bounce:.48,rim:.25,power:.65,breath:.10,bird:.09};gain.gain.value=levels[kind]*force/(1+distance*.16);
+  src.connect(gain);if(pan){pan.pan.value=clamp(relative.dot(right)/Math.max(2,distance),-.85,.85);gain.connect(pan).connect(bus.output)}else gain.connect(bus.output);
+  src.onended=()=>{src.disconnect();gain.disconnect();pan?.disconnect()};src.start();
+  const events=story?.foleyCounts||(story&&(story.foleyCounts={}));if(events){events[kind]=(events[kind]||0)+1;document.body.dataset.courtFoley=JSON.stringify(events)}
+ }catch(e){console.warn('Foley',e)}
+}
+function storySfx(kind){playCourtFoley(kind,court?.ball?.position||court?.hero?.position,1)}
 
 // Dialogue is optional: a missing or undecodable asset never blocks the cinematic.
 const prologueVoiceFiles=['amigo_01','amigo_02','amigo_03','amigo_04','protagonista_01','protagonista_02'];
@@ -1177,7 +1244,7 @@ function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const t
  else if(t<11.2){const u=storyEase((t-10)/1.2);bp=sv(-.34,1.02,1.57).lerp(sv(0,1.93,1.55),u);hh=bp.clone()}
  else if(t<12.7){bp=storyBallPath(st.heroRelease||sv(0,1.93,1.55),sv(.57,3.12,-7.82),(t-11.2)/1.5,2.45);hh=t<11.55?sv(0,2.05,1.35):null}
  else if(t<15){bp=storyBallPath(sv(.57,3.12,-7.82),sv(1.1,.18,-4.5),(t-12.7)/2.3,.55);if(st.lastBounce!==99){st.lastBounce=99;storySfx('rim')}}
- else if(t<19.5){const u=clamp((t-15)/2.2,0,1),travel=u<.15?u*u/.3:u>.85?.85+(u-.85)-(u-.85)**2/.3:u-.075;const k=clamp(travel/.85,0,1);h.position.set(1.1*k,0,2-6.1*k);hs=t<17.2?3:0;storyFace(h,1.1,-5);const pickup=storyEase((t-17.2)/.85);bp=sv(1.1,.12,-4.5).lerp(sv(1.1,1.05,-4.48),pickup);hh=t>=17.2?bp.clone():null}
+ else if(t<19.5){const u=clamp((t-15)/2.2,0,1),travel=u<.15?u*u/.3:u>.85?.775+(u-.85)-(u-.85)**2/.3:u-.075;const k=clamp(travel/.85,0,1);h.position.set(1.1*k,0,2-6.1*k);hs=t<17.2?3:0;storyFace(h,1.1,-5);const pickup=storyEase((t-17.2)/.85);bp=sv(1.1,.12,-4.5).lerp(sv(1.1,1.05,-4.48),pickup);hh=t>=17.2?bp.clone():null}
  else if(t<23){h.position.set(1.1,0,-4.1);f.position.set(5.8-(t-19.5)*.85,0,5-(t-19.5)*1.5);fs=1.9;storyFace(h,f.position.x,f.position.z);storyFace(f,h.position.x,h.position.z);bp=sv(1.1,1.05,-4.1).add(sv(0,0,.40).applyAxisAngle(sv(0,1,0),h.rotation.y));hh=bp.clone();caption=t>20.3?'AMIGO — Errou de novo? Passa aí.':''}
  else if(t<24){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(h,2.8,-.25);storyFace(f,1.1,-4.1);bp=storyBallPath(st.passRelease||sv(1.35,1.12,-3.8),sv(2.8,1.3,-.6),t-23,.28);hh=t<23.25?h.position.clone().add(sv(0,1.3,.60).applyAxisAngle(sv(0,1,0),h.rotation.y)):null;fh=t>23.68?bp.clone():null}
  else if(t<26){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(f,0,-8);bp=t<24.6?sv(2.8,1.3,-.6).lerp(sv(2.8,1.85,-.65),storyEase((t-24)/.6)):storyBallPath(st.friendRelease||sv(2.8,1.85,-.65),sv(0,3.08,-7.94),(t-24.6)/1.4,2.2);fh=t<24.6?bp.clone():t<24.95?sv(2.8,2.05,-.85):null;storyFace(h,0,-8)}
@@ -1228,7 +1295,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.31';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.32';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
