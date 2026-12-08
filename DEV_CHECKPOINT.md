@@ -1,0 +1,24 @@
+# DOMÍNIO — Development checkpoint
+
+Updated: 2026-12-07
+Version: DOMÍNIO ∞ — NOVA ERA · 1.4.7 — AVENIDA
+Branch: main
+Verified index.html blob: a093dfffb379dd967087ba95a289fbdad576cfaf
+
+## Direction
+Original urban open-world sandbox with extraordinary freedom and powers. GTA is a reference for open-world gameplay; God of War is a graphics-quality reference only. The game should not become a God of War clone.
+
+## Verified current state
+Source inspection of index.html confirms the version title and code sections for cinematic onboarding, main menu, settings, procedural PBR surfaces, local photographic surfaces, urban architecture/districts, reusable civilian and vehicle meshes, emergent simulation, hand-based powers, HDR rendering and post-processing, local persistence, property/opportunity systems, and iOS web-app version checking.
+
+## Current work
+Establish durable documentation and frequent commit/checkpoint workflow. Gameplay source is deliberately unchanged in this checkpoint.
+
+## Next steps
+- Read the latest actual source and recent Git commits before modifying the game.
+- Recover earlier release decisions from Git history where possible; do not fabricate missing decisions.
+- Continue improving the urban world, graphical fidelity and freedom of interaction according to current user requests, with attention to mobile performance.
+- Maintain this file and CHANGELOG.md at each meaningful development milestone. See AGENTS.md for rules.
+
+## Validation and limitations
+Version and listed code sections were verified in the repository. Browser deployment, real gameplay, performance, and the earlier conversation history have not been verified or reconstructed here. The exact latest runtime state may differ from source. Do not interpret this checkpoint as a full transcript or a completed gameplay test.
