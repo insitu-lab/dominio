@@ -1,5 +1,6 @@
 // CMU motion retarget, using joint directions rather than copying incompatible local Euler axes.
 // Source data is immutable; clips are baked once per compatible target rig.
+export const RIG_ALIASES={hips:'Hips',spine:'Spine',spine1:'Spine1',chest:'Spine2',neck:'Neck',head:'Head',jaw:'Jaw',eye_L:'LeftEye',eye_R:'RightEye',upperarm_L:'LeftArm',forearm_L:'LeftForeArm',hand_L:'LeftHand',upperarm_R:'RightArm',forearm_R:'RightForeArm',hand_R:'RightHand',thigh_L:'LeftUpLeg',calf_L:'LeftLeg',foot_L:'LeftFoot',toe_L:'LeftToeBase',thigh_R:'RightUpLeg',calf_R:'RightLeg',foot_R:'RightFoot',toe_R:'RightToeBase'};
 const SOURCES={run:{id:'09_01',start:5,end:94,loop:true},dribble:{id:'06_08',start:12,end:335,loop:false},shoot:{id:'06_15',start:270,end:400,loop:false}};
 const PAIRS=[
  ['spine','spine1','LowerBack','Spine'],['spine1','chest','Spine','Spine1'],
@@ -23,7 +24,7 @@ export async function loadMotionSources(BVHLoader){
 export function bakeCapturedClip(THREE,asset,clone,source,name){
  const root=clone(asset.scene),vec=()=>new THREE.Vector3(),quat=()=>new THREE.Quaternion();
  root.updateMatrixWorld(true);
- const target=n=>root.getObjectByName(n),sourceBones=new Map(source.skeleton.bones.map(b=>[b.name,b]));
+ const target=n=>root.getObjectByName(n)||root.getObjectByName(RIG_ALIASES[n]),sourceBones=new Map(source.skeleton.bones.map(b=>[b.name,b]));
  const src=n=>sourceBones.get(n),srcRoot=source.skeleton.bones[0],hips=target('hips');
  if(!hips||!src('Hips'))throw Error('Missing pelvis');
  const mapped=PAIRS.map(([a,b,c,d])=>{
