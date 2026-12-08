@@ -1,0 +1,51 @@
+name: Build cinematic cast candidates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cinematic-cast.yml', 'assets/characters/cast/*.json']
+permissions:
+  contents: read
+jobs:
+  cast:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build two clothed, rigged candidates from pinned generator
+        run: |
+          mkdir -p cast-output
+          npx -y ara3d@0.22.0 export --params assets/characters/cast/hero.json --params assets/characters/cast/friend.json --detail medium --formats glb --animations idle,walk,run --out cast-output
+      - name: Verify real facial targets, skins and animation channels
+        run: |
+          python3 - <<'PY'
+          import pathlib, json, struct, hashlib
+          files = sorted(pathlib.Path('cast-output').glob('*.glb'))
+          assert len(files)==2, files
+          report = []
+          for p in files:
+              raw=p.read_bytes()
+              magic,version,total,jlen,jtype=struct.unpack_from('<5I',raw)
+              assert magic==0x46546c67 and version==2 and total==len(raw) and jtype==0x4e4f534a
+              g=json.loads(raw[20:20+jlen])
+              names={n for mesh in g.get('meshes',[]) for n in mesh.get('extras',{}).get('targetNames',[])}
+              expected={'jawOpen','eyeBlinkLeft','eyeBlinkRight','browDownLeft','browDownRight'}
+              assert expected<=names, (p, sorted(names))
+              assert g.get('skins') and len(g.get('animations',[]))>=3
+              assert any('JOINTS_0' in pr.get('attributes',{}) for m in g['meshes'] for pr in m['primitives'])
+              assert len(raw)<=15000000, (p,len(raw))
+              report.append({'file':p.name,'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'facialTargets':sorted(names),'joints':[[g['nodes'][i].get('name') for i in skin['joints']] for skin in g['skins']],'animations':[a.get('name') for a in g['animations']]})
+          pathlib.Path('cast-output/report.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cinematic-cast-candidates
+          path: cast-output/
+          if-no-files-found: warn
