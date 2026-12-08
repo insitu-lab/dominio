@@ -15,3 +15,6 @@ Added a durable project checkpoint and agent workflow to preserve project state 
 
 ## 1.4.8 — PRÓLOGO
 Preserved 1.4.7 menu appearance; added a skippable in-engine opening with narrative captions, short transition on subsequent entries, and softened studio-intro audio. Existing saved progress is retained by design. Inline scripts parsed successfully; runtime/device testing pending.
+
+## 1.5.0 — DISTRITO
+Central urban pilot with mounted signage, varied storefronts, street and sidewalk details, corrected road markings and sidewalk-based NPC paths. Secondary building dimensions adjusted for clearance without changing property coordinates. Syntax and geometric checks passed; device validation pending.
