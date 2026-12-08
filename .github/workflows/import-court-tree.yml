@@ -9,14 +9,17 @@ permissions:
 jobs:
   tree:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Download and verify Poly Haven glTF and dependencies
         run: |
           python3 - <<'PY'
           import json, pathlib, urllib.request, urllib.parse, hashlib
-          root=pathlib.Path('assets/environment/tree_small_02')
+          root=pathlib.Path('/tmp/dominio-tree-source')
           root.mkdir(parents=True,exist_ok=True)
           def get(url):
               assert urllib.parse.urlparse(url).scheme=='https'
@@ -42,9 +45,29 @@ jobs:
                   assert p.resolve().is_relative_to(root.resolve()) and p.is_file(),uri
           assert g['asset']['version']=='2.0' and g['meshes']
           size=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
-          assert size<25000000,size
+          assert size<200000000,size
           (root/'SOURCE.txt').write_text('Tree Small 02 — Rico Cilliers / Poly Haven, CC0.\nhttps://polyhaven.com/a/tree_small_02\nPowered by Poly Haven.\n')
           print('Verified asset bytes:',size,'meshes:',len(g['meshes']))
+          PY
+      - name: Optimize tree for mobile GPUs
+        run: |
+          mkdir -p assets/environment/tree_small_02
+          npx -y @gltf-transform/cli@4.2.1 optimize /tmp/dominio-tree-source/tree.gltf assets/environment/tree_small_02/tree.glb --compress meshopt --texture-compress webp --texture-size 512 --simplify-ratio 0.08 --simplify-error 0.02
+          cp /tmp/dominio-tree-source/SOURCE.txt assets/environment/tree_small_02/
+          python3 - <<'PY'
+          import pathlib,struct,json,hashlib
+          p=pathlib.Path('assets/environment/tree_small_02/tree.glb')
+          b=p.read_bytes()
+          magic,version,total,n,typ=struct.unpack_from('<5I',b)
+          assert (magic,version,total,typ)==(0x46546c67,2,len(b),0x4e4f534a)
+          g=json.loads(b[20:20+n])
+          assert g['meshes'] and g['materials']
+          triangles=sum(g['accessors'][pr['indices']]['count']//3 if 'indices' in pr else g['accessors'][pr['attributes']['POSITION']]['count']//3 for m in g['meshes'] for pr in m['primitives'] if pr.get('mode',4)==4)
+          assert len(b)<8000000,(len(b),triangles)
+          assert 0<triangles<=100000,triangles
+          report={'bytes':len(b),'triangles':triangles,'sha256':hashlib.sha256(b).hexdigest(),'source':'https://polyhaven.com/a/tree_small_02','license':'CC0'}
+          p.with_name('report.json').write_text(json.dumps(report,indent=2))
+          print(report)
           PY
       - name: Commit verified local asset
         run: |
