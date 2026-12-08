@@ -17,11 +17,21 @@ try {
  await page.screenshot({path:'smoke-output/menu.png'});
  await page.locator('#start').click({timeout:30000});
  await page.locator('#storySkip').click({timeout:30000});
- await page.waitForTimeout(2200);
+ await page.waitForFunction(()=>Number(document.body.dataset.detailedVehicles)>0&&Number(document.body.dataset.detailedPeople)>0,{},{timeout:60000});
+ await page.waitForTimeout(1000);
  await page.screenshot({path:'smoke-output/gameplay.png'});
  const state=await page.evaluate(()=>({title:document.title,characterAssets:document.body.dataset.characterAssets,vehicleAssets:document.body.dataset.vehicleAssets,detailedPeople:document.body.dataset.detailedPeople,detailedVehicles:document.body.dataset.detailedVehicles,canvas:[document.getElementById('world').width,document.getElementById('world').height]}));
  console.log(JSON.stringify(state));
- if(state.characterAssets!=='ready:5'||state.vehicleAssets!=='ready:3'||Number(state.detailedPeople)<1||!state.canvas[0]||errors.length)throw Error('Smoke check failed: '+JSON.stringify({state,errors}));
+ if(state.characterAssets!=='ready:5'||state.vehicleAssets!=='ready:3'||Number(state.detailedPeople)<1||Number(state.detailedVehicles)<1||!state.canvas[0]||errors.length)throw Error('Smoke check failed: '+JSON.stringify({state,errors}));
+ const save=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('dominio-nova-era-1'));});
+ const before=await save();
+ await page.keyboard.down('w');
+ try { await page.waitForTimeout(3500); } finally { await page.keyboard.up('w'); }
+ const after=await save();
+ const movement=Math.hypot(after.position[0]-before.position[0],after.position[1]-before.position[1]);
+ console.log(JSON.stringify({before:before.position,after:after.position,movement}));
+ if(movement<.15||before.wealth!==after.wealth||errors.length)throw Error('Movement/persistence smoke failed');
+ await page.screenshot({path:'smoke-output/walking.png'});
 } finally {
  fs.writeFileSync('smoke-output/diagnostics.json',JSON.stringify({errors,warnings,failed},null,2));
  await browser.close();
