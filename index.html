@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="DOMÍNIO"/>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{document.documentElement.dataset.pwa='registered';r.update().catch(()=>{})}).catch(e=>{document.documentElement.dataset.pwa='failed';console.warn('PWA registration',e)}))}</script>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.27 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.28 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -674,6 +674,14 @@ async function loadCinematicCast(loader){
   if(!capturedMotion||!capturedMotionModule)throw Error('Capture pipeline unavailable');
   const shoot=capturedMotionModule.bakeCapturedClip(THREE,asset,humanClone,capturedMotion.shoot,'shoot');asset.animations.push(shoot);
   if(!['idle','walk','run','shoot'].every(n=>asset.animations.some(c=>c.name.toLowerCase()===n)))throw Error('Required cast clips unavailable');
+  if(role==='castHero'&&variant==='urban'&&new URLSearchParams(location.search).get('hoodie')!=='0'){
+   document.body.dataset.heroHoodie='loading';try{
+    const response=await fetch('./assets/characters/cast/hoodie-source/hoodie.glb');if(!response.ok)throw Error('Hoodie HTTP '+response.status);const data=await response.arrayBuffer();if(data.byteLength!==684848)throw Error('Hoodie source size mismatch');
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),n=>n.toString(16).padStart(2,'0')).join('');if(hash!=='264ad136179ac35326a273116652cf44badc189f6c78f09d188ecda19b3fd969')throw Error('Hoodie source hash mismatch');
+    const donor=await loader.parseAsync(data,new URL('./assets/characters/cast/hoodie-source/',location.href).href),mod=await import('./tools/hoodie-fit.mjs');
+    const fit=mod.fitReferenceHoodie(THREE,asset,donor);document.body.dataset.heroHoodie='fitted';document.body.dataset.hoodieFit=JSON.stringify(fit);
+   }catch(e){document.body.dataset.heroHoodie='fallback';console.warn('Reference hoodie fitting failed',e)}
+  }
   humanAssets.set(role,asset);count++;
  }catch(e){console.warn('Cinematic cast unavailable',role,e)}}
  document.body.dataset.castAssets=count===2?'ready:2':'fallback:'+count;
@@ -1168,7 +1176,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.27';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.28';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
