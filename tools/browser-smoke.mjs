@@ -14,7 +14,7 @@ try {
  await page.locator('#loading').waitFor({state:'detached',timeout:120000});
  await page.waitForFunction(()=>document.body.dataset.characterAssets==='ready:5'||document.body.dataset.characterAssets==='ready:4'||document.body.dataset.characterAssets==='fallback',{},{timeout:120000});
  await page.waitForFunction(()=>document.body.dataset.vehicleAssets==='ready:3'||document.body.dataset.vehicleAssets==='fallback',{},{timeout:120000});
- const mocap=await page.evaluate(()=>document.body.dataset.mocapAssets);console.log('Captured motion assets',mocap);if(mocap!=='ready:6')throw Error('Expected six retargeted clips across hero and friend rigs: '+mocap);
+ const mocap=await page.evaluate(()=>document.body.dataset.mocapAssets);console.log('Captured motion assets',mocap,JSON.stringify(warnings));if(mocap!=='ready:6')throw Error('Expected six retargeted clips across hero and friend rigs: '+mocap);
  const version=await page.evaluate(()=>document.title.match(/·\s*(\d+(?:\.\d+)+)/)?.[1]);
  if(await page.locator('.menuBuild').textContent()!==version)throw Error('Menu version differs from document');
  await page.screenshot({path:'smoke-output/menu.png'});
