@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="DOMÍNIO"/>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{document.documentElement.dataset.pwa='registered';r.update().catch(()=>{})}).catch(e=>{document.documentElement.dataset.pwa='failed';console.warn('PWA registration',e)}))}</script>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.33 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.34 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -967,15 +967,15 @@ function makeCourt(){
  const bar=cube(.11,1.9,.11,metal,7.78,.95,4.0,g);
  // Four-sided neighborhood, built in batches to limit mobile draw calls.
  const facadeMats=[registerAvenueMaterial(mat('#49697a',.91),'concrete','#53778b',.52),registerAvenueMaterial(mat('#b1a18a',.92),'concrete','#c2af94',.55),avenueBrick,registerAvenueMaterial(mat('#92948c',.9),'concrete','#b1b2a8',.45)];
- const trim=applyPBR(mat('#bcb4a6',.91),'concrete',.28),glass=mat('#18262e',.43,.08),dark=mat('#262b2c',.78),walk=registerAvenueMaterial(mat('#9b9890',.9),'concrete','#c0b9ad',.45);
+ const trim=applyPBR(mat('#bcb4a6',.91),'concrete',.28),glass=mat('#18262e',.43,.08),dark=mat('#262b2c',.78),sill=applyPBR(mat('#777870',.92),'concrete',.38),roof=applyPBR(mat('#50463b',.94),'concrete',.4),walk=registerAvenueMaterial(mat('#9b9890',.9),'concrete','#c0b9ad',.45);
  const batches=new Map();const add=(m,x,y,z,w,h,d)=>{if(!batches.has(m))batches.set(m,[]);batches.get(m).push([x,y,z,w,h,d])};
  for(const side of [-1,1]){cube(5,.18,37,walk,side*12,.02,0,g);cube(24,.18,4,walk,0,.02,side*14,g)}
  for(let side=0;side<4;side++){const horizontal=side<2,sign=side%2?1:-1;
  for(let i=0;i<5;i++){const along=-24+i*12,h=6.5+((i+side)%3)*2.65,w=11.7,d=7.8,outer=sign*(horizontal?19:21),front=outer-sign*d/2;
  const x=horizontal?along:outer,z=horizontal?outer:along,m=facadeMats[(i+side)%4];
  add(m,x,h/2,z,horizontal?w:d,h,horizontal?d:w);
- add(trim,x,h+.13,z,horizontal?w+.35:d+.35,.26,horizontal?d+.35:w+.35);
- for(let y=2.2;y<h-1;y+=2.8){for(let j=-1;j<=1;j++){const u=along+j*3.1,wx=horizontal?u:front-sign*.07,wz=horizontal?front-sign*.07:u;add(trim,wx,y,wz,horizontal?1.65:.13,1.88,horizontal?.13:1.65);add(glass,horizontal?wx:wx-sign*.09,y,horizontal?wz-sign*.09:wz,horizontal?1.42:.12,1.59,horizontal?.12:1.42);for(let v=-2;v<=2;v++){const off=v*.24;add(dark,horizontal?wx+off:wx-sign*.18,y,horizontal?wz-sign*.18:wz+off,horizontal?.032:.07,1.63,horizontal?.07:.032)}add(dark,horizontal?wx:wx-sign*.18,y+.12,horizontal?wz-sign*.18:wz,horizontal?1.42:.07,.035,horizontal?.07:1.42)}
+ add(trim,x,h+.13,z,horizontal?w+.35:d+.35,.26,horizontal?d+.35:w+.35);add(roof,x,h+.32,z,horizontal?w+.50:d+.50,.14,horizontal?d+.50:w+.50);
+ for(let y=2.2;y<h-1;y+=2.8){for(let j=-1;j<=1;j++){const u=along+j*3.1,wx=horizontal?u:front-sign*.07,wz=horizontal?front-sign*.07:u;add(trim,wx,y,wz,horizontal?1.65:.13,1.88,horizontal?.13:1.65);add(glass,horizontal?wx:wx-sign*.09,y,horizontal?wz-sign*.09:wz,horizontal?1.42:.12,1.59,horizontal?.12:1.42);add(sill,horizontal?wx:wx-sign*.17,y-.94,horizontal?wz-sign*.17:wz,horizontal?1.82:.37,.13,horizontal?.37:1.82);add(sill,horizontal?wx:wx-sign*.15,y+.94,horizontal?wz-sign*.15:wz,horizontal?1.78:.27,.10,horizontal?.27:1.78);for(let v=-2;v<=2;v++){const off=v*.24;add(dark,horizontal?wx+off:wx-sign*.18,y,horizontal?wz-sign*.18:wz+off,horizontal?.032:.07,1.63,horizontal?.07:.032)}add(dark,horizontal?wx:wx-sign*.18,y+.12,horizontal?wz-sign*.18:wz,horizontal?1.42:.07,.035,horizontal?.07:1.42)}
  const xx=horizontal?along:front-sign*.19,zz=horizontal?front-sign*.19:along;add(trim,xx,y-1.05,zz,horizontal?w:.42,.14,horizontal?.42:w);}
  add(dark,horizontal?along:front-sign*.12,1.18,horizontal?front-sign*.12:along,horizontal?3.2:.18,2.4,horizontal?.18:3.2);
  }}
@@ -995,15 +995,18 @@ function makeCourt(){
  leafGroups.forEach((shapes,i)=>{const leaves=instanceModels(shapes,leafGeo,greens[i],treeFallback);if(leaves)leaves.castShadow=qualityMode!==1;});
  const benchWood=applyPBR(mat('#846449',.85),'wood',.42);
  for(const x of [-9.7,9.7]){for(let j=0;j<4;j++)cube(2.7,.075,.13,benchWood,x,.53,2.45+j*.15,g);for(let j=0;j<3;j++)cube(2.7,.13,.075,benchWood,x,.83+j*.15,2.82,g);for(const dx of [-1,1]){cube(.10,.52,.48,metal,x+dx,.26,2.7,g);cube(.08,.68,.08,metal,x+dx,.84,2.82,g)}}
- const key=new THREE.DirectionalLight('#ffd2a0',3.5);key.position.set(-11,7.2,8);key.castShadow=qualityMode!==1;key.shadow.mapSize.set(iosGPU?512:mobileGPU?1024:2048,iosGPU?512:mobileGPU?1024:2048);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0002;key.shadow.normalBias=.018;key.shadow.radius=3;const fill=new THREE.DirectionalLight('#c3d8ed',.95);fill.position.set(7,5,-9);world.add(key,key.target,fill,new THREE.HemisphereLight('#bfd4e8','#79634e',.82));
- const ball=new THREE.Mesh(new THREE.SphereGeometry(.12,24,16),mat('#aa592d',.86));ball.castShadow=true;g.add(ball);
+ const key=new THREE.DirectionalLight('#ffd2a0',3.5);key.position.set(-11,7.2,8);key.castShadow=qualityMode!==1;key.shadow.mapSize.set(iosGPU?512:mobileGPU?1024:2048,iosGPU?512:mobileGPU?1024:2048);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0002;key.shadow.normalBias=.018;key.shadow.radius=3;const fill=new THREE.DirectionalLight('#c3d8ed',.57);fill.position.set(7,5,-9);world.add(key,key.target,fill,new THREE.HemisphereLight('#bfd4e8','#79634e',.64));
+ const pebble=document.createElement('canvas');pebble.width=pebble.height=256;const pc=pebble.getContext('2d');pc.fillStyle='#888';pc.fillRect(0,0,256,256);let ps=981;for(let i=0;i<10000;i++){ps=Math.imul(ps,1664525)+1013904223|0;const x=(ps>>>0)%256;ps=Math.imul(ps,1664525)+1013904223|0;const y=(ps>>>0)%256;pc.fillStyle=i%2?'#b5b5b5':'#555';pc.fillRect(x,y,1,1)}
+ const pebbleTex=new THREE.CanvasTexture(pebble);pebbleTex.wrapS=pebbleTex.wrapT=THREE.RepeatWrapping;pebbleTex.repeat.set(3,2);g.userData.courtTextures.add(pebbleTex);
+ const ball=new THREE.Mesh(new THREE.SphereGeometry(.12,32,24),new THREE.MeshStandardMaterial({color:'#aa592d',roughness:.92,bumpMap:pebbleTex,bumpScale:.0014}));ball.castShadow=true;g.add(ball);
  const seam=mat('#362a25',.95);for(const rot of [[0,0,0],[Math.PI/2,0,0],[0,Math.PI/2,0]]){const m=new THREE.Mesh(new THREE.TorusGeometry(.119,.004,6,48),seam);m.rotation.set(...rot);ball.add(m)}
  const actor=(role,x,z)=>{const m=makeHuman(x,z,role==='hero'?'#303b45':'#8c5b43',role==='hero');world.add(m);const castRole=role==='hero'?'castHero':'castFriend';acquireDetailedHuman(m,humanAssets.has(castRole)?castRole:role);return m};
  const hero=actor('hero',0,2),friend=actor('hiker',5.8,5);friend.visible=false;
  attachCourtTrees(g,treeFallback);return {world,g,hero,friend,ball,bar,key};
 }
 const sv=(x,y,z)=>new THREE.Vector3(x,y,z);
-function storyFace(m,x,z){m.rotation.y=Math.atan2(x-m.position.x,z-m.position.z)}
+function storyFace(m,x,z){m.userData.storyHeading=Math.atan2(x-m.position.x,z-m.position.z)}
+function settleStoryHeading(m,dt){const goal=m.userData.storyHeading;if(!Number.isFinite(goal))return;const prior=m.userData.storyYaw;if(prior===undefined){m.rotation.y=goal;}else{const delta=Math.atan2(Math.sin(goal-prior),Math.cos(goal-prior));m.rotation.y=prior+clamp(delta*(1-Math.exp(-dt*9)),-dt*4.6,dt*4.6)}m.userData.storyYaw=m.rotation.y;}
 // Exact named bones verified in the pinned GLB skeletons. Solve two segments
 // against a bend plane, rather than independently pointing both at the target.
 function storyArm(h,side,target,m){
@@ -1030,8 +1033,9 @@ function groundStoryActor(h,m,dt,speed,performing){
  // Calibrate minimum ankle/toe height from the loaded rig, not a guessed bone length.
  const low=Math.min(...legs.map(l=>l.sole));
  if(state.floor===undefined)state.floor=low;
- if(!performing)state.floor=Math.min(state.floor,low);
- const correction=clamp(ground+.035-state.floor,-.11,.11);
+ // Do not let a crouch permanently lower the floor calibration.
+ if(!performing&&speed<.18&&!m.userData.pickupBend)state.floor+=(clamp(low,ground-.06,ground+.13)-state.floor)*(1-Math.exp(-dt*.7));
+ const correction=m.userData.pickupBend?0:clamp(ground+.035-state.floor,-.08,.08);
  h.root.position.y+=correction;m.updateMatrixWorld(true);
  const aim=(bone,child,target,w)=>{const origin=bone.getWorldPosition(V(0,0,0)),a=child.getWorldPosition(V(0,0,0)).sub(origin).normalize(),b=target.clone().sub(origin).normalize();if(a.lengthSq()<.5||b.lengthSq()<.5)return;const world=new THREE.Quaternion().setFromUnitVectors(a,b),parent=bone.parent.getWorldQuaternion(new THREE.Quaternion()),q=parent.clone().invert().multiply(world).multiply(parent).multiply(bone.quaternion);bone.quaternion.slerp(q,w);bone.updateMatrixWorld(true)};
  let locked=0,maxError=0;
@@ -1039,7 +1043,7 @@ function groundStoryActor(h,m,dt,speed,performing){
   const p=l.c.getWorldPosition(V(0,0,0)),toe=l.toe?l.toe.getWorldPosition(V(0,0,0)):p.clone(),sole=Math.min(p.y,toe.y),f=state.feet[l.side]||(state.feet[l.side]={raw:p.clone(),weight:0,lock:null,age:0});
   const vy=(p.y-f.raw.y)/Math.max(.016,dt);f.raw.copy(p);
   const near=sole<=ground+.10,release=sole>ground+.15||vy>.45;
-  if(reset||release||f.lock&&f.lock.distanceTo(p)>.19||f.age>(speed>.25?.55:1.3)){f.lock=null;f.age=0}
+  if(reset||(!m.userData.pickupBend&&(release||f.lock&&f.lock.distanceTo(p)>.19||f.age>(speed>.25?.55:1.3)))){f.lock=null;f.age=0}
   if(!performing&&!reset&&!f.lock&&near&&vy<.24&&f.weight<.35){
    f.lock=p.clone();f.lock.y+=clamp(ground+.035-sole,-.08,.08);f.age=0;
    if(speed>.28){state.steps++;playCourtFoley('step',p,clamp(speed/3.2,.4,1));}
@@ -1060,7 +1064,7 @@ function storyPose(m,dt,speed,t,hand=null,both=false){
  let h=m.userData.detailedHuman;const castRole=m===court.hero?'castHero':'castFriend';if(!h){acquireDetailedHuman(m,humanAssets.has(castRole)?castRole:(m===court.hero?'hero':'hiker'));h=m.userData.detailedHuman}document.body.dataset[m===court.hero?'heroActor':'friendActor']=h?.role||'fallback';
  const prev=m.userData.storyPrev;const actual=prev?Math.min(4.5,m.position.distanceTo(prev)/Math.max(.001,dt)):0;m.userData.storyPrev=m.position.clone();
  // Movement uses actual travel, capped within the existing walk clip's useful range.
- const shot=m===court.hero?t>=10.15&&t<12.65:m===court.friend&&t>=24.0&&t<25.95;const captured=h&&shot&&h.clips.shoot?'shoot':null;if(h){animateDetailedHuman(h,dt,speed>0?actual:0,false,0,captured);const hero=m===court.hero,dribble=hero&&t<10,beat=(t*1.6)%1,effort=dribble?.10+.035*Math.cos(beat*Math.PI*2):0;const bend=dribble?.055+effort*.25:0;h.root.rotation.x=-(effort+Math.min(.13,actual*.027));h.root.position.y=-bend;h.root.rotation.z=dribble?.024*Math.sin(beat*Math.PI*2):0;const spine=rigBone(h.root,'spine')||h.root.getObjectByName('Spine');if(spine&&dribble)spine.rotateX(.045+.035*Math.sin(beat*Math.PI*2));}else animateHuman(m,dt,speed>0?actual:0,t*6);m.updateMatrixWorld(true);if(h){groundStoryActor(h,m,dt,actual,!!captured);document.body.dataset[m===court.hero?'heroMotion':'friendMotion']=h.active;}
+ const shot=m===court.hero?t>=10.15&&t<12.65:m===court.friend&&t>=24.0&&t<25.95;const captured=h&&shot&&h.clips.shoot?'shoot':null;if(h){animateDetailedHuman(h,dt,speed>0?actual:0,false,0,captured);const hero=m===court.hero,dribble=hero&&t<10,beat=(t*1.6)%1,effort=dribble?.10+.035*Math.cos(beat*Math.PI*2):0;const bend=dribble?.055+effort*.25:0;h.root.rotation.x=-(effort+Math.min(.13,actual*.027));const pickup=hero&&t>=17.2&&t<19.15?Math.sin(Math.PI*clamp((t-17.2)/1.95,0,1)):0;m.userData.pickupBend=pickup>.05;h.root.position.y=-bend-.35*pickup;h.root.rotation.x-=.46*pickup;h.root.rotation.z=dribble?.024*Math.sin(beat*Math.PI*2):0;const spine=rigBone(h.root,'spine')||h.root.getObjectByName('Spine');if(spine&&(dribble||pickup))spine.rotateX((dribble?.045+.035*Math.sin(beat*Math.PI*2):0)+.28*pickup);}else animateHuman(m,dt,speed>0?actual:0,t*6);m.updateMatrixWorld(true);if(h){groundStoryActor(h,m,dt,actual,!!captured);document.body.dataset[m===court.hero?'heroMotion':'friendMotion']=h.active;}
  if(hand&&h){let maxError=0;for(const side of both?['r','l']:['r']){const offset=both?sv(side==='r'?-.09:.09,0,0).applyAxisAngle(sv(0,1,0),m.rotation.y):sv(0,0,0);const e=storyArm(h,side,hand.clone().add(offset),m);if(e!==null)maxError=Math.max(maxError,e)}document.body.dataset.prologueIKError=maxError.toFixed(4)}
  else if(hand){const rig=m.userData.rig;rig.arms[1].shoulder.rotation.x=-1.05;rig.arms[1].elbow.rotation.x=-.65;}
  if(h)performStoryFace(h,m,dt,t,hand);
@@ -1068,7 +1072,7 @@ function storyPose(m,dt,speed,t,hand=null,both=false){
 }
 function performStoryFace(h,m,dt,t,hand){
  const head=rigBone(h.root,'head'),jaw=rigBone(h.root,'jaw'),isHero=m===court.hero;
- const gaze=hand||(t>=19.5?(isHero?court.friend.position:court.hero.position).clone().add(sv(0,1.62,0)):court.ball.position);
+ const gaze=hand||(t>=19.5?(isHero?court.friend.position:court.hero.position).clone().add(sv(0,1.62,0)):(story.ballTarget||court.ball.position));
  const anger=isHero&&t>=26&&story.resolve===0,surprise=story.resolve>0,focus=t<19.5&&isHero;
  let voice=0;const cue=voiceSource&&story?.activeVoice,buf=cue&&voiceBuffer.get(cue.name);
  if(buf&&(isHero===cue.name.startsWith('protagonista'))){
@@ -1243,22 +1247,22 @@ function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const t
  const st=story,c=court;if(document.hidden)return;if(mobileGPU){const budgetNow=performance.now();st.budgetTime=(st.budgetTime||0)+Math.min(1,(budgetNow-(st.budgetLast||budgetNow))/1000);st.budgetLast=budgetNow;st.budgetFrames=(st.budgetFrames||0)+1;if(st.budgetTime>=1.5){const fps=st.budgetFrames/st.budgetTime,old=renderer.getPixelRatio(),cap=iosGPU?1:1.25,next=clamp(old+(fps<24?-.12:fps>30?.04:0),.65,cap);if(Math.abs(next-old)>.025)renderer.setPixelRatio(next);document.body.dataset.prologueBudget=JSON.stringify({fps:Math.round(fps),ratio:next});st.budgetTime=0;st.budgetFrames=0;}}st.presentation=Math.min(45,(st.presentation||0)+dt);st.time=storyTimeline(st.presentation);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
  h.position.set(0,0,2);f.position.set(5.8,0,5);f.visible=t>=19.5;storyFace(h,0,-8);storyFace(f,0,2);
  let bp=sv(.36,1.1,1.6),hh=null,fh=null,hs=0,fs=0,caption='';
- if(t<10){const beat=(t*1.6)%1,u=beat<.5?beat*2:(1-beat)*2;const floor=.12,top=1.02;const rig=h.userData.detailedHuman,shoulder=rig&&rigBone(rig.root,'upperarm_R'),elbow=rig&&rigBone(rig.root,'forearm_R'),wrist=rig&&rigBone(rig.root,'hand_R');let origin=h.position.clone().add(sv(.22,1.35,0).applyAxisAngle(sv(0,1,0),h.rotation.y)),reach=.52;if(shoulder&&elbow&&wrist){h.updateMatrixWorld(true);origin=shoulder.getWorldPosition(sv(0,0,0));reach=origin.distanceTo(elbow.getWorldPosition(sv(0,0,0)))+elbow.getWorldPosition(sv(0,0,0)).distanceTo(wrist.getWorldPosition(sv(0,0,0)))}const forward=sv(0,0,1).applyAxisAngle(sv(0,1,0),h.rotation.y);bp.copy(origin).addScaledVector(forward,reach*.38);const apex=Math.max(.65,origin.y-reach*.48-.10);bp.y=floor+(apex-floor)*(1-u*u);hh=bp.clone().add(sv(0,.10+Math.max(0,u-.22)*.28,0));hh.y=Math.max(hh.y,origin.y-reach*.73);const delta=hh.clone().sub(origin);if(delta.length()>reach*.88)hh.copy(origin).add(delta.setLength(reach*.88));const count=Math.floor(t*1.6);if(beat>=.5&&st.lastBounce!==count){st.lastBounce=count;storySfx('bounce')}}
+ if(t<10){const beat=(t*1.6)%1,u=beat<.5?beat*2:(1-beat)*2;const floor=.18;const rig=h.userData.detailedHuman,shoulder=rig&&rigBone(rig.root,'upperarm_R'),elbow=rig&&rigBone(rig.root,'forearm_R'),wrist=rig&&rigBone(rig.root,'hand_R');let origin=h.position.clone().add(sv(.22,1.35,0).applyAxisAngle(sv(0,1,0),h.rotation.y)),reach=.52;if(shoulder&&elbow&&wrist){h.updateMatrixWorld(true);origin=shoulder.getWorldPosition(sv(0,0,0));reach=origin.distanceTo(elbow.getWorldPosition(sv(0,0,0)))+elbow.getWorldPosition(sv(0,0,0)).distanceTo(wrist.getWorldPosition(sv(0,0,0)))}const forward=sv(0,0,1).applyAxisAngle(sv(0,1,0),h.rotation.y);bp.copy(origin).addScaledVector(forward,reach*.38);const apex=Math.max(.65,origin.y-reach*.48-.10);bp.y=floor+(apex-floor)*(1-u*u);hh=bp.clone().add(sv(0,.10+Math.max(0,u-.22)*.28,0));hh.y=Math.max(hh.y,origin.y-reach*.73);const delta=hh.clone().sub(origin);if(delta.length()>reach*.88)hh.copy(origin).add(delta.setLength(reach*.88));const count=Math.floor(t*1.6);if(beat>=.5&&st.lastBounce!==count){st.lastBounce=count;storySfx('bounce')}}
  else if(t<11.2){const u=storyEase((t-10)/1.2);bp=sv(-.34,1.02,1.57).lerp(sv(0,1.93,1.55),u);hh=bp.clone()}
  else if(t<12.7){bp=storyBallPath(st.heroRelease||sv(0,1.93,1.55),sv(.57,3.12,-7.82),(t-11.2)/1.5,2.45);hh=t<11.55?sv(0,2.05,1.35):null}
  else if(t<15){bp=storyBallPath(sv(.57,3.12,-7.82),sv(1.1,.18,-4.5),(t-12.7)/2.3,.55);if(st.lastBounce!==99){st.lastBounce=99;storySfx('rim')}}
- else if(t<19.5){const u=clamp((t-15)/2.2,0,1),travel=u<.15?u*u/.3:u>.85?.775+(u-.85)-(u-.85)**2/.3:u-.075;const k=clamp(travel/.85,0,1);h.position.set(1.1*k,0,2-6.1*k);hs=t<17.2?3:0;storyFace(h,1.1,-5);const pickup=storyEase((t-17.2)/.85);bp=sv(1.1,.12,-4.5).lerp(sv(1.1,1.05,-4.48),pickup);hh=t>=17.2?bp.clone():null}
+ else if(t<19.5){const u=clamp((t-15)/2.2,0,1),travel=u<.15?u*u/.3:u>.85?.775+(u-.85)-(u-.85)**2/.3:u-.075;const k=clamp(travel/.85,0,1);h.position.set(1.1*k,0,2-6.1*k);hs=t<17.2?3:0;storyFace(h,1.1,-5);const pickup=storyEase((t-18.15)/.9);bp=sv(1.1,.18,-4.5).lerp(sv(1.1,1.05,-4.48),pickup);hh=t>=17.2?bp.clone().add(sv(0,.09,0)):null}
  else if(t<23){h.position.set(1.1,0,-4.1);f.position.set(5.8-(t-19.5)*.85,0,5-(t-19.5)*1.5);fs=1.9;storyFace(h,f.position.x,f.position.z);storyFace(f,h.position.x,h.position.z);bp=sv(1.1,1.05,-4.1).add(sv(0,0,.40).applyAxisAngle(sv(0,1,0),h.rotation.y));hh=bp.clone();caption=t>20.3?'AMIGO — Errou de novo? Passa aí.':''}
  else if(t<24){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(h,2.8,-.25);storyFace(f,1.1,-4.1);bp=storyBallPath(st.passRelease||sv(1.35,1.12,-3.8),sv(2.8,1.3,-.6),t-23,.28);hh=t<23.25?h.position.clone().add(sv(0,1.3,.60).applyAxisAngle(sv(0,1,0),h.rotation.y)):null;fh=t>23.68?bp.clone():null}
  else if(t<26){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(f,0,-8);bp=t<24.6?sv(2.8,1.3,-.6).lerp(sv(2.8,1.85,-.65),storyEase((t-24)/.6)):storyBallPath(st.friendRelease||sv(2.8,1.85,-.65),sv(0,3.08,-7.94),(t-24.6)/1.4,2.2);fh=t<24.6?bp.clone():t<24.95?sv(2.8,2.05,-.85):null;storyFace(h,0,-8)}
  else if(t<28){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(h,2.8,-.25);storyFace(f,1.1,-4.1);bp=storyBallPath(sv(0,3.08,-7.94),sv(0,.18,-7.1),(t-26)/2,.02);caption=t<27.5?'AMIGO — De primeira. Viu?':'VOCÊ — Para com isso.'}
  else {const u=clamp((t-28)/4,0,1);h.position.set(1.1+5.45*u,0,-4.1+8.1*u);f.position.set(2.8+4.7*u,0,-.25+4.25*u);hs=t<32?3.6:0;fs=t<32?2.5:0;storyFace(h,f.position.x,f.position.z);if(u<.8)storyFace(f,7.5,4.1);else storyFace(f,h.position.x,h.position.z);bp=sv(0,.18,-7.1);if(t>=31.5){hh=sv(f.position.x-.28,1.22,f.position.z+.12);caption=res>0?(res<2?'AMIGO — Ei! O que foi isso?!':'VOCÊ — Como... eu fiz isso?'):'AMIGO — Calma, cara!';if(res>0){c.bar.rotation.z=-.27*Math.min(1,res*2);c.bar.position.x=7.78+.18*Math.min(1,res*2);if(res>1.2){f.position.z+=Math.min(1.4,(res-1.2)*.85);h.position.x-=Math.min(.35,(res-1.2)*.4);storyFace(h,7.78,4);storyFace(f,h.position.x,h.position.z);hh=null}}}}
- storyPose(h,dt,hs,t,hh,(t>=10&&t<11.55)||(t>=17.2&&t<23));if(f.visible)storyPose(f,dt,fs,t,fh,t>23.68&&t<24.95);
+ settleStoryHeading(h,dt);settleStoryHeading(f,dt);st.ballTarget=bp.clone();storyPose(h,dt,hs,t,hh,(t>=10&&t<11.55)||(t>=19.15&&t<23));if(f.visible)storyPose(f,dt,fs,t,fh,t>23.68&&t<24.95);
  // Actual skeletal contact determines possession and launch origin. Flight is ballistic between releases.
- let owner=null,grip=null;if(t>=10&&t<11.2){owner=h;grip=storyGrip(h,true)}else if(t>=18.05&&t<23){owner=h;grip=storyGrip(h,true)}else if(t>=23.94&&t<24.6){owner=f;grip=storyGrip(f,true)}else if(t<10&&((t*1.6)%1<.08||(t*1.6)%1>.92)){owner=h;grip=storyGrip(h,false)}
- if(grip){bp.lerp(grip,t<10?.75:1);if(t>=10&&t<11.2)st.heroRelease=bp.clone();if(t>=18.05&&t<23)st.passRelease=bp.clone();if(t>=23.94&&t<24.6)st.friendRelease=bp.clone();}
+ let owner=null,grip=null;if(t>=10&&t<11.2){owner=h;grip=storyGrip(h,true)}else if(t>=18.15&&t<23){owner=h;grip=storyGrip(h,t>=19.15)}else if(t>=23.94&&t<24.6){owner=f;grip=storyGrip(f,true)}else if(t<10&&((t*1.6)%1<.08||(t*1.6)%1>.92)){owner=h;grip=storyGrip(h,false)}
+ if(grip){const attach=t<10?.20:t<19.15&&t>=18.15?storyEase((t-18.15)/.75):1;bp.lerp(grip,attach);if(t>=10&&t<11.2)st.heroRelease=bp.clone();if(t>=18.05&&t<23)st.passRelease=bp.clone();if(t>=23.94&&t<24.6)st.friendRelease=bp.clone();}
  document.body.dataset.prologueBallOwner=owner===h?'hero':owner===f?'friend':'flight';document.body.dataset.prologueGripError=grip?bp.distanceTo(grip).toFixed(4):'none';
- ball.position.copy(bp);ball.rotation.set(t*3.6,t*.8,t*1.2);
+ bp.y=Math.max(.18,bp.y);const travelBall=bp.clone().sub(ball.position);if(!owner&&travelBall.length()<1.5){const spin=new THREE.Vector3(travelBall.z,0,-travelBall.x);if(spin.lengthSq()>.000001)ball.rotateOnWorldAxis(spin.clone().normalize(),Math.min(.8,spin.length()/.12))}ball.position.copy(bp);
  const shot=t<4?0:t<8?1:t<11?2:t<15?3:t<19.5?4:t<24?5:t<26?6:t<28?7:8;
  directPrologueCamera(st,c,h,f,bp,t,res,dt,shot);
  $('storyCaption').textContent=tickPrologueDialogue(st,t,res);tickCourtAudio(st);$('storyFade').style.opacity=String(Math.max(0,1-t/1.8,res>6.05?clamp((res-6.05)/1,0,1):0));
@@ -1298,7 +1302,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.33';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.34';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
