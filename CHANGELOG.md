@@ -63,3 +63,6 @@ Skeletal basketball possession, release-based ballistic flight, improved pickup/
 
 ## 1.5.16 — DESPERTAR
 Dribble targets now use the actual shoulder location and measured limb reach. Both cinematic cast source recipes explicitly select male anatomy and different sports clothing; rejected female preset removed from friend recipe. Export triggered; generated GLBs and visual/runtime checks pending. Existing binaries, menus and saves preserved.
+
+## 1.5.17 — DESPERTAR
+Pinned successful male cast export and updated runtime hashes, enabled both new actor roles in cinematic cast mode. Syntax verified; mirror installation and browser/visual validation pending. Menus and saves preserved.
