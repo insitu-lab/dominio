@@ -142,3 +142,6 @@ Commit 80eb603b567baf1b0234e9846715f6867eb8dd3b. Ball grip derived from skeletal
 
 ## Active pass — replacement cast and quality
 Verified 1.5.15 index 3ac3107ba106d6a9a7c96edc0b9d515783a38208; deployment 47968978819 succeeded; browser runs 47968965607 and 47968922467 still active at start. Replace rejected friend candidate with explicitly male authored parameters, validate generator and asset metadata, keep fallback until verified. Inspect current browser results and improve real materials/lighting and mobile render budget. Preserve menus and save schema.
+
+## 1.5.16 — reach fix and male cast generation
+Game commit fa6ba2199d8a0c6aedfd3e4ca89dfe0dc96cec14 derives dribble target from shoulder and actual limb reach. Syntax verified; real browser verification outstanding. Confirmed Ara3D source params.ts defines gender 1 male and Gym Instructor preset gender 0. Both cast recipes now explicitly set gender 1, neutral expression, reduced athletic proportions, distinct short hair and sports clothing; friend uses Footballer instead of Gym Instructor. Existing verified binaries remain unchanged until fresh export and review. Automatic cinematic-cast workflow triggered by recipe commits. No claim of visual realism or successful integration yet. Menus and saves untouched.
