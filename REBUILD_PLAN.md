@@ -26,3 +26,5 @@ Construir e avaliar uma área urbana compacta e coerente antes de expandir o map
 
 ## Estado
 Plano criado após feedback direto do jogador em 2026-12-07. Não representa implementação concluída. Próximo incremento: estabelecer e testar a fatia vertical de ambiente e pipeline de assets, com comparação visual em gameplay real.
+## Additional user priority
+Reserve a dedicated audiovisual pass for the studio introduction: current CC0 sound choices feel odd and do not fit the animation. Preserve the visually approved menu. Favor original or licensed sounds selected for fit, restraint and synchronization. Verify on a mobile device. Continue the current model/vehicle work before that pass.
