@@ -1042,7 +1042,7 @@ function groundStoryActor(h,m,dt,speed,performing){
  for(const l of legs){
   const p=l.c.getWorldPosition(V(0,0,0)),toe=l.toe?l.toe.getWorldPosition(V(0,0,0)):p.clone(),sole=Math.min(p.y,toe.y),f=state.feet[l.side]||(state.feet[l.side]={raw:p.clone(),weight:0,lock:null,age:0});
   const vy=(p.y-f.raw.y)/Math.max(.016,dt);f.raw.copy(p);
-  const near=sole<=ground+.10,release=sole>ground+.15||vy>.45;
+  const contactHeight=clamp(state.floor+correction,ground+.015,ground+.20),near=sole<=contactHeight+.085,release=sole>contactHeight+.15||vy>.45;
   if(reset||(!m.userData.pickupBend&&(release||f.lock&&f.lock.distanceTo(p)>.19||f.age>(speed>.25?.55:1.3)))){f.lock=null;f.age=0}
   if(!performing&&!reset&&!f.lock&&near&&vy<.24&&f.weight<.35){
    f.lock=p.clone();f.lock.y+=clamp(ground+.035-sole,-.08,.08);f.age=0;
@@ -1058,7 +1058,7 @@ function groundStoryActor(h,m,dt,speed,performing){
   const error=l.c.getWorldPosition(V(0,0,0)).distanceTo(f.lock);maxError=Math.max(maxError,error);locked++;
  }
  state.maxSlip=Math.max(state.maxSlip,maxError);
- document.body.dataset[key]=JSON.stringify({locked,error:+maxError.toFixed(3),steps:state.steps,peak:+state.maxSlip.toFixed(3)});
+ document.body.dataset[key]=JSON.stringify({locked,error:+maxError.toFixed(3),steps:state.steps,peak:+state.maxSlip.toFixed(3),floor:+state.floor.toFixed(3),sole:legs.map(l=>+l.sole.toFixed(3))});
 }
 function storyPose(m,dt,speed,t,hand=null,both=false){
  let h=m.userData.detailedHuman;const castRole=m===court.hero?'castHero':'castFriend';if(!h){acquireDetailedHuman(m,humanAssets.has(castRole)?castRole:(m===court.hero?'hero':'hiker'));h=m.userData.detailedHuman}document.body.dataset[m===court.hero?'heroActor':'friendActor']=h?.role||'fallback';
