@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="DOMÍNIO"/>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{document.documentElement.dataset.pwa='registered';r.update().catch(()=>{})}).catch(e=>{document.documentElement.dataset.pwa='failed';console.warn('PWA registration',e)}))}</script>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.30 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.31 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -1049,15 +1049,35 @@ function performStoryFace(h,m,dt,t,hand){
 function storyBallPath(from,to,u,arc=0){u=clamp(u,0,1);return from.clone().lerp(to,u).add(sv(0,4*u*(1-u)*arc,0))}
 function storyGrip(actor,two=false){const rig=actor.userData.detailedHuman;if(!rig)return null;const r=rigBone(rig.root,'hand_R'),l=rigBone(rig.root,'hand_L');if(!r)return null;const p=r.getWorldPosition(sv(0,0,0));if(two&&l)return p.lerp(l.getWorldPosition(sv(0,0,0)),.5);return p.add(sv(0,-.10,0))}
 function storyEase(u){u=clamp(u,0,1);return u*u*(3-2*u)}
+// Editorial pacing: hold the establishing shots and give dialogue a reaction beat.
+const STORY_BEATS=[[0,0],[6,4],[12,8],[15,10],[20,15],[26,19.5],[32,23],[36,26],[40,28],[45,32]];
+function storyTimeline(seconds){for(let i=1;i<STORY_BEATS.length;i++){const [a,x]=STORY_BEATS[i-1],[b,y]=STORY_BEATS[i];if(seconds<=b)return x+(y-x)*clamp((seconds-a)/(b-a),0,1)}return 32}
+let courtAudio=null;
+function startCourtAudio(){
+ if(courtAudio||!soundEnabled)return;
+ const bus=window.dominioAudio,ctx=bus.unlock();if(!ctx||!bus.output)return;
+ try{
+  const length=ctx.sampleRate*6,buf=ctx.createBuffer(1,length,ctx.sampleRate),data=buf.getChannelData(0);let low=0,seed=317;
+  for(let i=0;i<length;i++){seed=(Math.imul(seed,1664525)+1013904223)|0;const white=(seed>>>0)/2147483648-1;low=.986*low+.014*white;data[i]=low*.85+white*.025}
+  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain(),meter=ctx.createAnalyser();src.buffer=buf;src.loop=true;filter.type='lowpass';filter.frequency.value=900;gain.gain.value=.001;gain.gain.setTargetAtTime(.33,ctx.currentTime,.6);meter.fftSize=512;src.connect(filter).connect(gain).connect(bus.output);bus.output.connect(meter);src.start();
+  courtAudio={ctx,src,filter,gain,meter,samples:new Float32Array(meter.fftSize),at:0,peak:0};document.body.dataset.courtAudio='started';
+ }catch(e){console.warn('Court ambience',e);document.body.dataset.courtAudio='failed'}
+}
+function stopCourtAudio(){const a=courtAudio;courtAudio=null;if(!a)return;try{a.src.stop();a.src.disconnect();a.filter.disconnect();a.gain.disconnect();window.dominioAudio.output.disconnect(a.meter);a.meter.disconnect()}catch(e){}}
+function tickCourtAudio(st){
+ if(!soundEnabled)return;if(!courtAudio)startCourtAudio();const a=courtAudio;if(!a)return;
+ const now=performance.now();if(now-a.at<250)return;a.at=now;a.meter.getFloatTimeDomainData(a.samples);let energy=0;for(const v of a.samples)energy+=v*v;const rms=Math.sqrt(energy/a.samples.length);a.peak=Math.max(a.peak,rms);
+ document.body.dataset.courtAudio=JSON.stringify({state:a.ctx.state,rms:+rms.toFixed(5),peak:+a.peak.toFixed(5),voice:document.body.dataset.prologueVoice||'',seconds:+(st.presentation||0).toFixed(2)});
+}
 function storySfx(kind){if(!soundEnabled)return;try{const b=window.dominioAudio;if(kind==='bounce'){b.noise(.075,.07,250);b.tone(85,.045,.09,45)}else if(kind==='rim'){b.tone(510,.04,.17,340);b.noise(.12,.025,2500)}else if(kind==='power'){b.tone(65,.13,.6,28);b.noise(.24,.065,500)}}catch(e){}}
 
 // Dialogue is optional: a missing or undecodable asset never blocks the cinematic.
 const prologueVoiceFiles=['amigo_01','amigo_02','amigo_03','amigo_04','protagonista_01','protagonista_02'];
 const prologueVoicePlan=[
- ['amigo_01',19.85,2.926,'AMIGO — Errou de novo? Passa aí.'],
- ['amigo_02',26.0,2.116,'AMIGO — De primeira. Viu?'],
- ['protagonista_01',28.25,1.411,'VOCÊ — Para com isso.'],
- ['amigo_03',30.1,1.724,'AMIGO — Calma, cara!'],
+ ['amigo_01',26.6,2.926,'AMIGO — Errou de novo? Passa aí.'],
+ ['amigo_02',36.2,2.116,'AMIGO — De primeira. Viu?'],
+ ['protagonista_01',40.1,1.411,'VOCÊ — Para com isso.'],
+ ['amigo_03',42.6,1.724,'AMIGO — Calma, cara!'],
  ['amigo_04',.08,1.881,'AMIGO — Ei! O que foi isso?!'],
  ['protagonista_02',2.08,3.866,'VOCÊ — Como... eu fiz isso?']
 ];
@@ -1086,18 +1106,18 @@ async function loadPrologueVoices(){
 }
 function stopPrologueVoice(){if(voiceSource){const node=voiceSource;voiceSource=null;try{node.stop()}catch(e){}try{node.disconnect();voiceGain?.disconnect()}catch(e){}voiceGain=null}if(story)story.activeVoice=null;document.body.dataset.prologueVoice='';}
 function tickPrologueDialogue(st,t,res){
- const plan=res>0?prologueVoicePlan.slice(4):prologueVoicePlan.slice(0,4),clock=res>0?res:t;
+ const plan=res>0?prologueVoicePlan.slice(4):prologueVoicePlan.slice(0,4),clock=res>0?res:(st.presentation||0);
  const cue=plan.find(q=>clock>=q[1]&&clock<q[1]+q[2]+.12);
- if(!cue){if(voiceSource)stopPrologueVoice();return '';}
+ if(!cue){if(voiceSource&&voiceContext?.state==='running'){return '';}return '';}
  const [name,at,duration,caption]=cue;const offset=clock-at;
- if(soundEnabled&&!st.spoken.has(name)&&voiceBuffer.has(name)&&voiceContext?.state==='running'&&offset<duration-.18&&!document.hidden){
- try{stopPrologueVoice();const node=voiceContext.createBufferSource(),gain=voiceContext.createGain();node.buffer=voiceBuffer.get(name);gain.gain.value=.80;node.connect(gain).connect(window.dominioAudio.output);node.onended=()=>{if(voiceSource===node)voiceSource=null;node.disconnect();gain.disconnect()};node.start(0,Math.min(offset,node.buffer.duration-.01));voiceSource=node;voiceGain=gain;st.activeVoice={name,started:voiceContext.currentTime,offset};st.spoken.add(name);document.body.dataset.prologueVoice=name;document.body.dataset.prologuePlayed=String(st.spoken.size);}catch(e){}
+ if(soundEnabled&&!voiceSource&&!st.spoken.has(name)&&voiceBuffer.has(name)&&voiceContext?.state==='running'&&offset<duration-.18&&!document.hidden){
+ try{stopPrologueVoice();const node=voiceContext.createBufferSource(),gain=voiceContext.createGain();node.buffer=voiceBuffer.get(name);gain.gain.value=.80;node.connect(gain).connect(window.dominioAudio.output);node.onended=()=>{if(voiceSource===node)voiceSource=null;node.disconnect();gain.disconnect()};node.start(0,0);voiceSource=node;voiceGain=gain;st.activeVoice={name,started:voiceContext.currentTime,offset:0};st.spoken.add(name);document.body.dataset.prologueVoice=name;document.body.dataset.prologuePlayed=String(st.spoken.size);}catch(e){}
  }
  return caption;
 }
 
-let storyStarting=false;async function beginStory(){if(story||running||storyStarting)return;storyStarting=true;const start=$('start');start.disabled=true;const until=performance.now()+12000;while(performance.now()<until&&(!/^(ready|fallback)/.test(document.body.dataset.characterAssets||'')||!/^(ready|fallback|disabled)/.test(document.body.dataset.castAssets||'')))await new Promise(r=>setTimeout(r,100));start.disabled=false;storyStarting=false;if(story||running)return;story={time:0,full:true,shot:-1,press:0,resolve:0,lastBounce:-1,spoken:new Set(),exposure:renderer.toneMappingExposure};$('welcome').style.display='none';document.body.classList.remove('menuActive');document.body.classList.add('storyActive');$('storyScene').hidden=false;$('storyFade').style.opacity='1';$('storyLocation').textContent=story.full?'NOVA AURORA  /  ANTES DE TUDO':'NOVA AURORA';$('storyCaption').textContent='';$('storyAction').hidden=true;for(const k in keys)keys[k]=false;joy.x=joy.y=0;player.mesh.position.copy(player.pos);player.mesh.rotation.y=yaw+Math.PI;prev=performance.now();if(mobileGPU){renderer.setPixelRatio(Math.min(renderer.getPixelRatio(),iosGPU?.9:1.1));if(radiance.target){radiance.target.dispose();radiance.target=null;}}if(story.full&&!court)court=makeCourt();if(story.full&&soundEnabled&&voiceBuffer.size!==6)loadPrologueVoices();document.body.dataset.prologuePlayed='0';if(!story.full)startAmbient()}
-function endStory(){if(!story)return;stopPrologueVoice();try{localStorage.setItem(storyKey,'seen')}catch(e){}renderer.toneMappingExposure=story.exposure;camera.fov=65;camera.updateProjectionMatrix();story=null;if(court){releaseDetailedHuman(court.hero);releaseDetailedHuman(court.friend);court.world.remove(court.hero,court.friend);const shared=new Set();scene.traverse(o=>{if(o.geometry)shared.add(o.geometry);if(o.material)for(const m of [].concat(o.material))shared.add(m)});const disposed=new Set();court.world.traverse(o=>{for(const v of [o.geometry,...[].concat(o.material||[])])if(v&&!shared.has(v)&&!disposed.has(v)){disposed.add(v);v.dispose()}});for(const tex of court.g.userData.courtTextures||[])tex.dispose();court.key.shadow.dispose();renderer.renderLists.dispose();court=null;onWorldResize()} $('storyAction').hidden=true;$('storyScene').classList.remove('qte');$('storyScene').hidden=true;document.body.classList.remove('storyActive');for(const k in keys)keys[k]=false;joy.x=joy.y=0;const target=player.pos.clone();target.y+=1.45;camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*zoom+Math.cos(yaw)*.62,target.y+Math.sin(pitch)*zoom+.30,target.z+Math.cos(yaw)*Math.cos(pitch)*zoom-Math.sin(yaw)*.62);camera.lookAt(target);running=true;prev=performance.now();startAmbient();post('Nova Aurora está nas suas mãos.','☼');}
+let storyStarting=false;async function beginStory(){if(story||running||storyStarting)return;storyStarting=true;const bus=window.dominioAudio;if(soundEnabled){bus.activateMedia();bus.unlock();loadPrologueVoices()}const start=$('start');start.disabled=true;const until=performance.now()+12000;while(performance.now()<until&&(!/^(ready|fallback)/.test(document.body.dataset.characterAssets||'')||!/^(ready|fallback|disabled)/.test(document.body.dataset.castAssets||'')))await new Promise(r=>setTimeout(r,100));start.disabled=false;storyStarting=false;if(story||running)return;story={time:0,full:true,shot:-1,press:0,resolve:0,lastBounce:-1,spoken:new Set(),exposure:renderer.toneMappingExposure};$('welcome').style.display='none';document.body.classList.remove('menuActive');document.body.classList.add('storyActive');$('storyScene').hidden=false;$('storyFade').style.opacity='1';$('storyLocation').textContent=story.full?'NOVA AURORA  /  ANTES DE TUDO':'NOVA AURORA';$('storyCaption').textContent='';$('storyAction').hidden=true;for(const k in keys)keys[k]=false;joy.x=joy.y=0;player.mesh.position.copy(player.pos);player.mesh.rotation.y=yaw+Math.PI;prev=performance.now();if(mobileGPU){renderer.setPixelRatio(Math.min(renderer.getPixelRatio(),iosGPU?.9:1.1));if(radiance.target){radiance.target.dispose();radiance.target=null;}}if(story.full&&!court)court=makeCourt();if(story.full&&soundEnabled){startCourtAudio();if(voiceBuffer.size!==6)loadPrologueVoices();}document.body.dataset.prologuePlayed='0';if(!story.full)startAmbient()}
+function endStory(){if(!story)return;stopCourtAudio();stopPrologueVoice();try{localStorage.setItem(storyKey,'seen')}catch(e){}renderer.toneMappingExposure=story.exposure;camera.fov=65;camera.updateProjectionMatrix();story=null;if(court){releaseDetailedHuman(court.hero);releaseDetailedHuman(court.friend);court.world.remove(court.hero,court.friend);const shared=new Set();scene.traverse(o=>{if(o.geometry)shared.add(o.geometry);if(o.material)for(const m of [].concat(o.material))shared.add(m)});const disposed=new Set();court.world.traverse(o=>{for(const v of [o.geometry,...[].concat(o.material||[])])if(v&&!shared.has(v)&&!disposed.has(v)){disposed.add(v);v.dispose()}});for(const tex of court.g.userData.courtTextures||[])tex.dispose();court.key.shadow.dispose();renderer.renderLists.dispose();court=null;onWorldResize()} $('storyAction').hidden=true;$('storyScene').classList.remove('qte');$('storyScene').hidden=true;document.body.classList.remove('storyActive');for(const k in keys)keys[k]=false;joy.x=joy.y=0;const target=player.pos.clone();target.y+=1.45;camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*zoom+Math.cos(yaw)*.62,target.y+Math.sin(pitch)*zoom+.30,target.z+Math.cos(yaw)*Math.cos(pitch)*zoom-Math.sin(yaw)*.62);camera.lookAt(target);running=true;prev=performance.now();startAmbient();post('Nova Aurora está nas suas mãos.','☼');}
 $('storySkip').onclick=endStory;
 function storyPress(){if(!story?.full||story.time<32||story.resolve>0)return;story.press=Math.min(8,story.press+1);$('storyMeter').firstElementChild.style.width=(story.press/8*100)+'%';if(story.press===8){story.resolve=.001;storySfx('power');$('storyAction').hidden=true;$('storyScene').classList.remove('qte')}}
 $('storyAction').addEventListener('click',storyPress);
@@ -1150,7 +1170,7 @@ function directPrologueCamera(st,c,h,f,ball,t,res,dt,shot){
  document.body.dataset.cinematicCamera=JSON.stringify({take:cut,name,lens,cut:changed,speed:+speed.toFixed(3),angular:+angular.toFixed(2),heroHead:[+ndc.x.toFixed(3),+ndc.y.toFixed(3)],position:cs.pos.toArray().map(x=>+x.toFixed(3))});
 }
 function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const target=player.pos.clone();target.y+=1.45;camera.position.set(target.x+.62,target.y+1,target.z+5.2);camera.lookAt(target);$('storyFade').style.opacity=String(1-clamp(story.time/.6,0,1));applyWorldLight(solarState(gameTime),false);renderRadiance();if(story.time>=1.2)endStory();return}
- const st=story,c=court;if(document.hidden)return;if(mobileGPU){const budgetNow=performance.now();st.budgetTime=(st.budgetTime||0)+Math.min(1,(budgetNow-(st.budgetLast||budgetNow))/1000);st.budgetLast=budgetNow;st.budgetFrames=(st.budgetFrames||0)+1;if(st.budgetTime>=1.5){const fps=st.budgetFrames/st.budgetTime,old=renderer.getPixelRatio(),cap=iosGPU?1:1.25,next=clamp(old+(fps<24?-.12:fps>30?.04:0),.65,cap);if(Math.abs(next-old)>.025)renderer.setPixelRatio(next);document.body.dataset.prologueBudget=JSON.stringify({fps:Math.round(fps),ratio:next});st.budgetTime=0;st.budgetFrames=0;}}st.time=Math.min(32,st.time+dt);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
+ const st=story,c=court;if(document.hidden)return;if(mobileGPU){const budgetNow=performance.now();st.budgetTime=(st.budgetTime||0)+Math.min(1,(budgetNow-(st.budgetLast||budgetNow))/1000);st.budgetLast=budgetNow;st.budgetFrames=(st.budgetFrames||0)+1;if(st.budgetTime>=1.5){const fps=st.budgetFrames/st.budgetTime,old=renderer.getPixelRatio(),cap=iosGPU?1:1.25,next=clamp(old+(fps<24?-.12:fps>30?.04:0),.65,cap);if(Math.abs(next-old)>.025)renderer.setPixelRatio(next);document.body.dataset.prologueBudget=JSON.stringify({fps:Math.round(fps),ratio:next});st.budgetTime=0;st.budgetFrames=0;}}st.presentation=Math.min(45,(st.presentation||0)+dt);st.time=storyTimeline(st.presentation);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
  h.position.set(0,0,2);f.position.set(5.8,0,5);f.visible=t>=19.5;storyFace(h,0,-8);storyFace(f,0,2);
  let bp=sv(.36,1.1,1.6),hh=null,fh=null,hs=0,fs=0,caption='';
  if(t<10){const beat=(t*1.6)%1,u=beat<.5?beat*2:(1-beat)*2;const floor=.12,top=1.02;const rig=h.userData.detailedHuman,shoulder=rig&&rigBone(rig.root,'upperarm_R'),elbow=rig&&rigBone(rig.root,'forearm_R'),wrist=rig&&rigBone(rig.root,'hand_R');let origin=h.position.clone().add(sv(.22,1.35,0).applyAxisAngle(sv(0,1,0),h.rotation.y)),reach=.52;if(shoulder&&elbow&&wrist){h.updateMatrixWorld(true);origin=shoulder.getWorldPosition(sv(0,0,0));reach=origin.distanceTo(elbow.getWorldPosition(sv(0,0,0)))+elbow.getWorldPosition(sv(0,0,0)).distanceTo(wrist.getWorldPosition(sv(0,0,0)))}const forward=sv(0,0,1).applyAxisAngle(sv(0,1,0),h.rotation.y);bp.copy(origin).addScaledVector(forward,reach*.38);const apex=Math.max(.65,origin.y-reach*.48-.10);bp.y=floor+(apex-floor)*(1-u*u);hh=bp.clone().add(sv(0,.10+Math.max(0,u-.22)*.28,0));hh.y=Math.max(hh.y,origin.y-reach*.73);const delta=hh.clone().sub(origin);if(delta.length()>reach*.88)hh.copy(origin).add(delta.setLength(reach*.88));const count=Math.floor(t*1.6);if(beat>=.5&&st.lastBounce!==count){st.lastBounce=count;storySfx('bounce')}}
@@ -1171,7 +1191,7 @@ function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const t
  ball.position.copy(bp);ball.rotation.set(t*3.6,t*.8,t*1.2);
  const shot=t<4?0:t<8?1:t<11?2:t<15?3:t<19.5?4:t<24?5:t<26?6:t<28?7:8;
  directPrologueCamera(st,c,h,f,bp,t,res,dt,shot);
- $('storyCaption').textContent=tickPrologueDialogue(st,t,res);$('storyFade').style.opacity=String(Math.max(0,1-t/1.8,res>6.05?clamp((res-6.05)/1,0,1):0));
+ $('storyCaption').textContent=tickPrologueDialogue(st,t,res);tickCourtAudio(st);$('storyFade').style.opacity=String(Math.max(0,1-t/1.8,res>6.05?clamp((res-6.05)/1,0,1):0));
  if(t>=32&&res===0){$('storyAction').hidden=false;$('storyScene').classList.add('qte');$('storyMeter').firstElementChild.style.width=(st.press/8*100)+'%'}
  document.body.dataset.prologuePhase=res>0?'reveal':t>=32?'interaction':t>=19.5?'friend':'basketball';document.body.dataset.prologueModels=String(Number(!!h.userData.detailedHuman)+Number(!!f.userData.detailedHuman));document.body.dataset.prologueSeparation=h.position.distanceTo(f.position).toFixed(3);renderer.toneMappingExposure=1.10;renderCourtFrame(c.world);if(res>7.1)endStory();
 }
@@ -1208,7 +1228,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.30';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.31';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
