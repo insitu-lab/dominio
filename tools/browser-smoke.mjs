@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 const browser = await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
-const page = await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+const page = await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:3,hasTouch:true,isMobile:true});
 const errors=[],warnings=[],failed=[],castMode=process.env.CAST_MODE==='1';
 page.on('pageerror',e=>errors.push(String(e)));
 page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')warnings.push(m.text().slice(0,500))});
@@ -38,7 +38,7 @@ try {
  await page.screenshot({path:'smoke-output/prologue-friend.png'});
  await page.waitForFunction(()=>document.body.dataset.friendMotion==='shoot',{},{timeout:60000});
  await page.screenshot({path:'smoke-output/prologue-captured-friend-shot.png'});
- const facial=await page.evaluate(()=>({hero:Number(document.body.dataset.heroFaceTargets||0),friend:Number(document.body.dataset.friendFaceTargets||0)}));console.log('Actual face morph target bindings',JSON.stringify(facial));if(castMode&&(facial.hero<10||facial.friend<10))throw Error('Actual cinematic facial morph bindings incomplete');
+ const facial=await page.evaluate(()=>({hero:Number(document.body.dataset.heroFaceTargets||0),friend:Number(document.body.dataset.friendFaceTargets||0)}));console.log('Actual face morph target bindings',JSON.stringify(facial));if(castMode&&(!(await page.evaluate(()=>document.body.dataset.heroActor==='castHero'&&document.body.dataset.friendActor==='castFriend'))||facial.hero<10||facial.friend<10))throw Error('Actual cinematic facial morph bindings incomplete');
  await page.locator('#storyAction').waitFor({state:'visible',timeout:120000});
  const separation=await page.evaluate(()=>Number(document.body.dataset.prologueSeparation));
  console.log('Actor separation',separation);if(!Number.isFinite(separation)||separation<.70)throw Error('Actor overlap');
@@ -50,6 +50,21 @@ try {
  if(await page.evaluate(()=>localStorage.getItem('dominio-prologue-157'))!=='seen')throw Error('Prologue completion was not persisted');
  await page.waitForFunction(()=>Number(document.body.dataset.detailedVehicles)>0&&Number(document.body.dataset.detailedPeople)>0,{},{timeout:60000});
  await page.waitForTimeout(1000);
+ const projection=async(label)=>{const p=await page.evaluate(()=>JSON.parse(document.body.dataset.worldProjection||'null'));if(!p||Math.abs(p.stretch-1)>.005||Math.abs((p.buffer[0]/p.buffer[1])/(p.css[0]/p.css[1])-1)>.006||(p.target&&(p.target[0]!==p.buffer[0]||p.target[1]!==p.buffer[1])))throw Error('Distorted projection '+label+' '+JSON.stringify(p));console.log('Projection '+label,JSON.stringify(p));return p};
+ await page.setViewportSize({width:844,height:390});
+ await page.waitForFunction(()=>JSON.parse(document.body.dataset.worldProjection||'null')?.css?.join('x')==='844x390',{},{timeout:20000});
+ await projection('landscape-auto');
+ const rig=await page.evaluate(()=>JSON.parse(document.body.dataset.worldRig||'null'));console.log('Actual humanoid rig',JSON.stringify(rig));
+ if(!rig||!Number.isFinite(rig.height)||rig.height<1.05||rig.height>2.1||rig.width<.20||rig.width>.85||rig.height/rig.width<1.8||Math.max(...rig.scale)/Math.min(...rig.scale)>1.01)throw Error('Humanoid rig proportion invalid: '+JSON.stringify(rig));
+ await page.screenshot({path:'smoke-output/gameplay-landscape-auto.png'});
+ for(const mode of ['low','high','auto']){await page.locator('#quality').click();await page.waitForTimeout(600);await projection('landscape-'+mode);await page.screenshot({path:'smoke-output/gameplay-landscape-'+mode+'.png'});}
+ await page.setViewportSize({width:390,height:844});
+ await page.waitForFunction(()=>JSON.parse(document.body.dataset.worldProjection||'null')?.css?.join('x')==='390x844',{},{timeout:20000});
+ await projection('portrait');
+ await page.screenshot({path:'smoke-output/gameplay-portrait.png'});
+ await page.setViewportSize({width:844,height:390});
+ await page.waitForFunction(()=>JSON.parse(document.body.dataset.worldProjection||'null')?.css?.join('x')==='844x390',{},{timeout:20000});
+ await projection('landscape-restored');
  await page.screenshot({path:'smoke-output/gameplay.png'});
  const state=await page.evaluate(()=>({title:document.title,characterAssets:document.body.dataset.characterAssets,vehicleAssets:document.body.dataset.vehicleAssets,detailedPeople:document.body.dataset.detailedPeople,detailedVehicles:document.body.dataset.detailedVehicles,canvas:[document.getElementById('world').width,document.getElementById('world').height]}));
  console.log(JSON.stringify(state));
