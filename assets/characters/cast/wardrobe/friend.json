@@ -1,0 +1,57 @@
+{
+  "kind": "ara-character",
+  "version": 1,
+  "preset": "The Footballer",
+  "params": {
+    "name": "dominio-friend",
+    "seed": 49,
+    "ageYears": 25,
+    "gender": 1,
+    "muscle": 0.53,
+    "weight": 0.53,
+    "height": 0.58,
+    "proportions": 0.62,
+    "makeup": 0,
+    "skinTint": "#ead7c4",
+    "eyes": "darkbrown",
+    "hair": "buzz",
+    "hairColor": "#231d18",
+    "facialHair": "none",
+    "expression": "neutral",
+    "outfit": "none",
+    "top": "oversized_tee",
+    "jacket": "racing_jacket_long",
+    "bottom": "baggy_jeans",
+    "shoes": "sneakers",
+    "hat": "baseball_cap",
+    "accessories": [],
+    "faceShapes": true,
+    "speechShapes": true,
+    "faceBones": true,
+    "garmentStyles": {
+      "oversized_tee": {
+        "pattern": "jersey",
+        "color": "#282a2c"
+      },
+      "racing_jacket_long": {
+        "pattern": "solid",
+        "color": "#22282c",
+        "color2": "#386d68"
+      },
+      "baggy_jeans": {
+        "pattern": "denim",
+        "color": "#292c30",
+        "color2": "#4a4e54"
+      },
+      "baseball_cap": {
+        "pattern": "solid",
+        "color": "#202326"
+      },
+      "sneakers": {
+        "pattern": "workwear",
+        "color": "#c9c6bd",
+        "color2": "#2e3034"
+      }
+    }
+  }
+}
