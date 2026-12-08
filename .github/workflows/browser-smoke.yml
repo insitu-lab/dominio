@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', 'tools/browser-smoke.mjs', '.github/workflows/browser-smoke.yml']
+    paths: ['index.html', 'tools/browser-smoke.mjs', 'assets/audio/prologue/**', 'assets/mocap/source/**', '.github/workflows/browser-smoke.yml']
 permissions:
   contents: read
 jobs:
@@ -17,6 +17,26 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
+      - name: Verify recorded audio and mocap source archives
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, zipfile, re
+          base=pathlib.Path('assets/audio/prologue')
+          manifest=json.loads((base/'manifest.json').read_text())
+          assert len(manifest['files']) == 6
+          for f in manifest['files']:
+              p=base/f['file']
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==f['sha256'], p
+              print(p, p.stat().st_size, 'SHA256 OK')
+          for p in sorted(pathlib.Path('assets/mocap/source').glob('*.zip')):
+              with zipfile.ZipFile(p) as z:
+                  assert z.namelist()==[p.stem+'.bvh'] and z.testzip() is None
+                  bvh=z.read(p.stem+'.bvh').decode('ascii')
+                  frames=int(re.search(r'Frames:\s*(\d+)',bvh).group(1))
+                  dt=float(re.search(r'Frame Time:\s*([\d.]+)',bvh).group(1))
+                  assert frames>0 and dt>0 and 'HIERARCHY' in bvh and 'MOTION' in bvh
+                  print(p, frames, 'frames', round(frames*dt,2), 'seconds')
+          PY
       - name: Run browser smoke
         run: |
           python3 -m http.server 8765 > /tmp/dominio-http.log 2>&1 &
