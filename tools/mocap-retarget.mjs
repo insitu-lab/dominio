@@ -42,9 +42,9 @@ export function bakeCapturedClip(THREE,asset,clone,source,name){
  const ratio=leg(target('thigh_L'),target('calf_L'),target('foot_L'))/leg(src('LeftUpLeg'),src('LeftLeg'),src('LeftFoot'));
  if(!Number.isFinite(ratio)||ratio<=0)throw Error('Invalid leg scale');
  const samplers=source.clip.tracks.map(track=>{
-  const m=track.name.match(/\.bones\[([^\]]+)\]\.(position|quaternion)$/);
-  if(!m||!src(m[1]))return null;
-  return {bone:src(m[1]),property:m[2],interpolant:track.createInterpolant()};
+  const m=track.name.match(/^(?:\.bones\[([^\]]+)\]|([^.[\]]+))\.(position|quaternion)$/);
+  if(!m||!src(m[1]||m[2]))return null;
+  return {bone:src(m[1]||m[2]),property:m[3],interpolant:track.createInterpolant()};
  }).filter(Boolean);
  if(samplers.length<40)throw Error('Incomplete BVH channels');
  const frameDt=source.clip.tracks[0].times[1]-source.clip.tracks[0].times[0],duration=(source.end-source.start)*frameDt;
