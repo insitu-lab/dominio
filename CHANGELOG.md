@@ -60,3 +60,6 @@ Four-sided cinematic neighborhood, textured court, improved lighting, foliage, b
 
 ## 1.5.15 — DESPERTAR
 Skeletal basketball possession, release-based ballistic flight, improved pickup/pass timing, stable head gaze and real reach diagnostic. Syntax checked; browser and visual validation pending. Menus and saves unchanged.
+
+## 1.5.16 — DESPERTAR
+Dribble targets now use the actual shoulder location and measured limb reach. Both cinematic cast source recipes explicitly select male anatomy and different sports clothing; rejected female preset removed from friend recipe. Export triggered; generated GLBs and visual/runtime checks pending. Existing binaries, menus and saves preserved.
