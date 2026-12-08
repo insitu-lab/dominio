@@ -16,6 +16,18 @@ try{
  await page.waitForFunction(()=>document.body.dataset.prologueShot==='1',{},{timeout:120000});
  await page.waitForFunction(()=>{try{const a=JSON.parse(document.body.dataset.courtAudio);return a.state==='running'&&a.peak>.002}catch(e){return false}},{},{timeout:30000});
  console.log('Measured audio signal',await page.evaluate(()=>document.body.dataset.courtAudio));
+ const encoded=await page.evaluate(async()=>{
+  const bus=window.dominioAudio,ctx=bus.ctx,dest=ctx.createMediaStreamDestination();
+  bus.output.connect(dest);const chunks=[],rec=new MediaRecorder(dest.stream);
+  try{const done=new Promise((resolve,reject)=>{rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onerror=reject;rec.onstop=resolve});rec.start();await new Promise(r=>setTimeout(r,3000));rec.stop();await done;
+  const blob=new Blob(chunks,{type:rec.mimeType}),bytes=new Uint8Array(await blob.arrayBuffer());
+  return {type:blob.type,bytes:Array.from(bytes)};
+  }finally{bus.output.disconnect(dest);dest.stream.getTracks().forEach(t=>t.stop())}
+ });
+ if(encoded.bytes.length<1000)throw Error('Recorded mix is empty');
+ fs.writeFileSync('reference-output/audio-mix.webm',Buffer.from(encoded.bytes));
+ console.log('Captured actual mixed audio bytes',encoded.bytes.length,encoded.type);
+
  await page.screenshot({path:'reference-output/close-up.jpg',type:'jpeg',quality:86,timeout:60000});
  const shot=await diagnostics();console.log('Real captured frame',JSON.stringify(shot));
  await page.waitForFunction(()=>document.body.dataset.courtTrees?.startsWith('ready:'),{},{timeout:60000});
