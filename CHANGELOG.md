@@ -1,0 +1,14 @@
+# DOMÍNIO — Changelog
+
+## 1.4.7 — AVENIDA (baseline verified 2026-12-07)
+The version is identified by the title in index.html. Source inspection indicates these systems exist in the current implementation:
+- Cinematic studio ident, startup notices, orientation handling, landscape-first menu and settings screen.
+- Procedural material library, PBR surface maps, local CC0 photographic surfaces, architectural kits, urban detailing and city districts.
+- Articulated civilian character with hand-based powers, reusable sculpted vehicle geometry, emergent encounters and social simulation.
+- HDR render pass with combined AO approximation, bloom, edge-aware smoothing and grading; automatic resolution and limited light pool.
+- Local persistence, property and opportunity systems, and installed iOS web-app version checking.
+
+These entries describe code observed at the baseline, not necessarily features first introduced in this release. Historical release details and runtime validation have not yet been reconstructed.
+
+## Documentation continuity
+Added a durable project checkpoint and agent workflow to preserve project state outside conversation history. No gameplay source changes are part of this documentation update.
