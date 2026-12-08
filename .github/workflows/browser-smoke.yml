@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', 'tools/browser-smoke.mjs', 'assets/audio/prologue/**', 'assets/mocap/source/**', '.github/workflows/browser-smoke.yml']
+    paths: ['index.html', 'tools/browser-smoke.mjs', 'tools/mocap-retarget.mjs', 'assets/audio/prologue/**', 'assets/mocap/**', '.github/workflows/browser-smoke.yml']
 permissions:
   contents: read
 jobs:
