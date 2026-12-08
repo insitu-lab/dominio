@@ -1,9 +1,6 @@
 name: Mirror verified model assets
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/mirror-models.yml']
 permissions:
   contents: write
 jobs:
