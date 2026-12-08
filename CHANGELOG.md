@@ -30,3 +30,6 @@ Directional traffic lanes, braking, headway, signal phase logic, curved intersec
 
 ## 1.5.4 — HORIZONTE
 Eight hash-verified character/vehicle GLB assets physically mirrored into main. Reworked day/night sun, lighting, cloud shading and weather fog; reduced screen vignette. Replaced studio intro sound with an original gentle synchronized motif. JavaScript, 1440 solar-state checks and PCM sample validation passed. Browser smoke workflow added; real-device rendering, listening and performance remain unverified.
+
+## 1.5.5 — RUA VIVA
+Central sidewalk start, corrected third-person orientation and cinematic framing, staged nearby pedestrians/traffic with initial lane clearance, and terminal asset fallback reporting. 1.5.4 Chromium smoke passed (five character profiles, three vehicle types loaded; no nearby detailed car rendered). Expanded smoke now requires detailed vehicles and walking persistence. 1.5.5 syntax passed; new browser/device validation pending.
