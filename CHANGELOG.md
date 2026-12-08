@@ -42,3 +42,6 @@ Experimental in-engine basketball prologue, friend rivalry, shoulder-camera conf
 
 ## 1.5.8 — DESPERTAR (dialogue integration)
 Six synchronized voice cues with optional MP3 decoding, subtitle fallback, skip cancellation, longer reveal and replay URL. Source parses; original voice files prepared but not yet uploaded; runtime audio verification pending.
+
+## 1.5.9 — DESPERTAR (technical correction)
+Explicit cinematic viewport sizing, two-bone arm IK, movement-derived gait, revised actor clearance and orientation, audio-driven jaw motion when voice assets exist. Verified skeleton names from actual GLBs and inline syntax; new browser and iOS validation pending. Not a replacement for dedicated sports or facial animation.
