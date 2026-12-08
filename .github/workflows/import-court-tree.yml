@@ -1,0 +1,57 @@
+name: Import CC0 court tree
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-court-tree.yml']
+permissions:
+  contents: write
+jobs:
+  tree:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify Poly Haven glTF and dependencies
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, urllib.request, urllib.parse, hashlib
+          root=pathlib.Path('assets/environment/tree_small_02')
+          root.mkdir(parents=True,exist_ok=True)
+          def get(url):
+              assert urllib.parse.urlparse(url).scheme=='https'
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'DominioAssetImport/1.0 (github.com/insitu-lab/dominio)'}),timeout=45) as r:
+                  return r.read()
+          data=json.loads(get('https://api.polyhaven.com/files/tree_small_02'))
+          spec=data['gltf']['1k']['gltf']
+          def save(name,s):
+              p=root/name
+              assert p.resolve().is_relative_to(root.resolve())
+              raw=get(s['url'])
+              if s.get('size') is not None: assert len(raw)==s['size']
+              if s.get('md5'): assert hashlib.md5(raw).hexdigest()==s['md5']
+              p.parent.mkdir(parents=True,exist_ok=True)
+              p.write_bytes(raw)
+          save('tree.gltf',spec)
+          for name,s in spec.get('include',{}).items(): save(name,s)
+          g=json.loads((root/'tree.gltf').read_text())
+          for item in g.get('buffers',[])+g.get('images',[]):
+              uri=item.get('uri','')
+              if uri and not uri.startswith('data:'):
+                  p=root/urllib.parse.unquote(uri)
+                  assert p.resolve().is_relative_to(root.resolve()) and p.is_file(),uri
+          assert g['asset']['version']=='2.0' and g['meshes']
+          size=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+          assert size<25000000,size
+          (root/'SOURCE.txt').write_text('Tree Small 02 — Rico Cilliers / Poly Haven, CC0.\nhttps://polyhaven.com/a/tree_small_02\nPowered by Poly Haven.\n')
+          print('Verified asset bytes:',size,'meshes:',len(g['meshes']))
+          PY
+      - name: Commit verified local asset
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/environment/tree_small_02
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "assets: import verified CC0 Poly Haven court tree"
+          git pull --rebase origin main
+          git push origin HEAD:main
