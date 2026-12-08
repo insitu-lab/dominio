@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="DOMÍNIO"/>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{document.documentElement.dataset.pwa='registered';r.update().catch(()=>{})}).catch(e=>{document.documentElement.dataset.pwa='failed';console.warn('PWA registration',e)}))}</script>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.35 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.36 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -674,6 +674,7 @@ async function loadCinematicCast(loader){
   if(!capturedMotion||!capturedMotionModule)throw Error('Capture pipeline unavailable');
   const shoot=capturedMotionModule.bakeCapturedClip(THREE,asset,humanClone,capturedMotion.shoot,'shoot');asset.animations.push(shoot);
   try{const run=capturedMotionModule.bakeCapturedClip(THREE,asset,humanClone,capturedMotion.run,'run');asset.animations=asset.animations.filter(a=>a.name.toLowerCase()!=='run');asset.animations.push(run);document.body.dataset.castRun='captured'}catch(e){console.warn('Captured run fallback',e)}
+  if(role==='castHero'){try{const dribble=capturedMotionModule.bakeCapturedClip(THREE,asset,humanClone,capturedMotion.dribble,'dribble');asset.animations=asset.animations.filter(a=>a.name.toLowerCase()!=='dribble');asset.animations.push(dribble);document.body.dataset.castDribble='captured'}catch(e){console.warn('Captured dribble fallback',e)}}
   if(!['idle','walk','run','shoot'].every(n=>asset.animations.some(c=>c.name.toLowerCase()===n)))throw Error('Required cast clips unavailable');
   if(role==='castHero'&&variant==='urban'&&new URLSearchParams(location.search).get('hoodie')!=='0'){
    document.body.dataset.heroHoodie='loading';try{
@@ -1084,7 +1085,7 @@ function storyPose(m,dt,speed,t,hand=null,both=false){
  let h=m.userData.detailedHuman;const castRole=m===court.hero?'castHero':'castFriend';if(!h){acquireDetailedHuman(m,humanAssets.has(castRole)?castRole:(m===court.hero?'hero':'hiker'));h=m.userData.detailedHuman}document.body.dataset[m===court.hero?'heroActor':'friendActor']=h?.role||'fallback';
  const prev=m.userData.storyPrev;const actual=prev?Math.min(4.5,m.position.distanceTo(prev)/Math.max(.001,dt)):0;m.userData.storyPrev=m.position.clone();
  // Movement uses actual travel, capped within the existing walk clip's useful range.
- const shot=m===court.hero?t>=10.15&&t<12.65:m===court.friend&&t>=24.0&&t<25.95;const captured=h&&shot&&h.clips.shoot?'shoot':null;if(h){animateDetailedHuman(h,dt,speed>0?actual:0,false,0,captured);const hero=m===court.hero,dribble=hero&&t<10,beat=(t*1.6)%1,effort=dribble?.10+.035*Math.cos(beat*Math.PI*2):0;const bend=dribble?.055+effort*.25:0;h.root.rotation.x=-(effort+Math.min(.13,actual*.027));const pickup=hero&&t>=17.2&&t<19.15?Math.sin(Math.PI*clamp((t-17.2)/1.95,0,1)):0;m.userData.pickupBend=pickup>.05;h.root.position.y=-bend-.35*pickup;h.root.rotation.x-=.46*pickup;h.root.rotation.z=dribble?.024*Math.sin(beat*Math.PI*2):0;const spine=rigBone(h.root,'spine')||h.root.getObjectByName('Spine');if(spine&&(dribble||pickup))spine.rotateX((dribble?.045+.035*Math.sin(beat*Math.PI*2):0)+.28*pickup);}else animateHuman(m,dt,speed>0?actual:0,t*6);m.updateMatrixWorld(true);if(h){groundStoryActor(h,m,dt,actual,!!captured);document.body.dataset[m===court.hero?'heroMotion':'friendMotion']=h.active;}
+ const shot=m===court.hero?t>=10.15&&t<12.65:m===court.friend&&t>=24.0&&t<25.95;const captured=h&&shot&&h.clips.shoot?'shoot':h&&m===court.hero&&t<10&&h.clips.dribble?'dribble':null;if(h){animateDetailedHuman(h,dt,speed>0?actual:0,false,0,captured);const hero=m===court.hero,dribble=hero&&t<10,beat=(t*1.6)%1,effort=dribble?.10+.035*Math.cos(beat*Math.PI*2):0;const bend=dribble&&captured!=='dribble'?.055+effort*.25:0;h.root.rotation.x=-((captured==='dribble'?0:effort)+Math.min(.13,actual*.027));const pickup=hero&&t>=17.2&&t<19.15?Math.sin(Math.PI*clamp((t-17.2)/1.95,0,1)):0;m.userData.pickupBend=pickup>.05;h.root.position.y=-bend-.35*pickup;h.root.rotation.x-=.46*pickup;h.root.rotation.z=dribble?.024*Math.sin(beat*Math.PI*2):0;const spine=rigBone(h.root,'spine')||h.root.getObjectByName('Spine');if(spine&&(dribble||pickup))spine.rotateX((dribble&&captured!=='dribble'?.045+.035*Math.sin(beat*Math.PI*2):0)+.28*pickup);}else animateHuman(m,dt,speed>0?actual:0,t*6);m.updateMatrixWorld(true);if(h){groundStoryActor(h,m,dt,actual,captured==='shoot');document.body.dataset[m===court.hero?'heroMotion':'friendMotion']=h.active;}
  if(hand&&h){let maxError=0;for(const side of both?['r','l']:['r']){const offset=both?sv(side==='r'?-.09:.09,0,0).applyAxisAngle(sv(0,1,0),m.rotation.y):sv(0,0,0);const e=storyArm(h,side,hand.clone().add(offset),m);if(e!==null)maxError=Math.max(maxError,e)}document.body.dataset.prologueIKError=maxError.toFixed(4)}
  else if(hand){const rig=m.userData.rig;rig.arms[1].shoulder.rotation.x=-1.05;rig.arms[1].elbow.rotation.x=-.65;}
  if(h)performStoryFace(h,m,dt,t,hand);
@@ -1322,7 +1323,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.35';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.36';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
