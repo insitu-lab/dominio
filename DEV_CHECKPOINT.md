@@ -139,3 +139,6 @@ Baseline 1.5.14 index 027abb037d507d3201146ed604b12865492f1caf. Run 47967423165 
 
 ## 1.5.15 — DESPERTAR (sports contact pass)
 Commit 80eb603b567baf1b0234e9846715f6867eb8dd3b. Ball grip derived from skeletal hand locations; release origins stored for shots and pass, ballistic arc interpolation, corrected pickup/possession, stable head gaze instead of cumulative rotations. IK reports actual requested-target error instead of clamped goal error; browser threshold changed to reflect this diagnostic, with independent grip check. Syntax verified. Not a professional motion capture replacement; visual and runtime checks pending. Friend facial asset still missing; strict cast failure remains unresolved. Preserve menus/saves. Next fix male cast, inspect actual captures and contact continuity, improve render budget.
+
+## Active pass — replacement cast and quality
+Verified 1.5.15 index 3ac3107ba106d6a9a7c96edc0b9d515783a38208; deployment 47968978819 succeeded; browser runs 47968965607 and 47968922467 still active at start. Replace rejected friend candidate with explicitly male authored parameters, validate generator and asset metadata, keep fallback until verified. Inspect current browser results and improve real materials/lighting and mobile render budget. Preserve menus and save schema.
