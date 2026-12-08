@@ -4,6 +4,33 @@
   "preset": "The Basketball Player",
   "params": {
     "name": "dominio-hero",
-    "ageYears": 23
+    "ageYears": 23,
+    "gender": 1,
+    "muscle": 0.64,
+    "weight": 0.48,
+    "height": 0.62,
+    "proportions": 0.65,
+    "hair": "short02",
+    "hairTint": "#201a16",
+    "facialHair": "stubble",
+    "expression": "neutral",
+    "garmentStyles": {
+      "basketball_jersey": {
+        "pattern": "solid",
+        "color": "#263345",
+        "color2": "#e4e2da",
+        "number": 23
+      },
+      "resort_shorts": {
+        "pattern": "solid",
+        "color": "#25292d",
+        "color2": "#d8d5cd"
+      },
+      "sneakers": {
+        "pattern": "workwear",
+        "color": "#e6e3db",
+        "color2": "#343c45"
+      }
+    }
   }
 }
