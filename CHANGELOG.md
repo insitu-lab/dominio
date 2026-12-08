@@ -69,3 +69,6 @@ Pinned successful male cast export and updated runtime hashes, enabled both new 
 
 ## 1.5.18 — DESPERTAR
 Cinematic court and surrounding surfaces now use existing local photographic Poly Haven textures. Dynamic cinematic shadow refresh, shadow-casting foliage/facade batches and revised filtering; low mode retains shadow disable. Inline syntax verified; screenshots and performance validation pending. Menus and saves unchanged.
+
+## 1.5.21 — iOS emergency stability
+Commit 8680fd9207700d88045dd087e237154ac1fe9415. iOS default uses lighter legacy cast (explicit cast=1 permits expensive experimental models), disables MSAA, caps automatic DPR at 1, reduces cinematic shadow map to 512 and refreshes at 160ms cadence, defers detailed vehicle assets until gameplay, adapts cinematic pixel ratio and disposes court-only geometries/materials and shadow target while preserving world-shared resources. Syntax passed; real Safari stability and runtime smoke pending. Save schema and repeated full prologue preserved. Previous 1.5.19 default cast and 1.5.20 replay commits remain intact except iOS default cast safety override. Tree importer commit 27c5c1662858b3526f1f2c10de527eb6f81e8d70 exists; integration pending. Do not promote to 1.6 or claim crash solved before device testing.
