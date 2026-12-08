@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="DOMÍNIO"/>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{document.documentElement.dataset.pwa='registered';r.update().catch(()=>{})}).catch(e=>{document.documentElement.dataset.pwa='failed';console.warn('PWA registration',e)}))}</script>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.32 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.33 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -1205,12 +1205,15 @@ function directPrologueCamera(st,c,h,f,ball,t,res,dt,shot){
  const cross=V(-axis.z,0,axis.x);
  let p,target,lens,name,cut=shot;
  switch(shot){
- case 0:{const u=q(t/4);name='01 — plano geral / travelling';lens=28;p=V(-5.4+1.35*u,1.68,5.9-.5*u);target=V(-.2,1.05,-2.65);break}
+ case 0:{const u=q(t/4);name='01 — abertura / protagonista na quadra';lens=32;p=hero.clone().add(V(-3.5+.7*u,1.62,4.2-.25*u));target=anchor(h,1.06).add(V(0,0,-.55));break}
  case 1:{const u=q((t-4)/4);name='02 — plano médio / drible';lens=35;p=hero.clone().add(V(2.45-.22*u,1.68,-2.05-.25*u));target=anchor(h,1.15);target.x+=.10;break}
  case 2:{const u=q((t-8)/3),eye=head(h);name='03 — retrato / concentração';lens=50;p=hero.clone().add(V(1.05-.12*u,1.78,-2.64+.18*u));target=eye.clone().add(V(.04,-.24,0));break}
- case 3:{const u=q((t-11)/4);name='04 — arremesso / pan';lens=30;p=V(-4.45+.52*u,2.04,1.1-.18*u);target=anchor(h,1.64).lerp(ball,clamp((t-11.05)/.65,0,.82));target.y=clamp(target.y,1.25,3.6);break}
+ case 3:{const u=q((t-11)/4);name='04 — arremesso / relação jogador e cesta';lens=24;p=V(-7.05+.22*u,2.05,-2.45);target=anchor(h,1.64).lerp(V(0,3.05,-7.94),.51);target.y=1.76;break}
  case 4:{name='05 — acompanhamento / corrida';lens=30;p=hero.clone().add(V(-1.1,1.70,3.8));target=anchor(h,1.02).add(V(.12,0,-1.05));break}
- case 5:{const u=q((t-19.5)/4.5);name='06 — plano conjunto / chegada';lens=32;const mid=hero.clone().lerp(friend,.5);p=mid.clone().addScaledVector(cross,-4.65+.22*u);p.y=1.73;target=mid.clone();target.y=1.24;break}
+ case 5:{
+  if(t<21.5){cut=10;name='06A — chegada / plano individual';lens=42;const u=q((t-19.5)/2);p=friend.clone().addScaledVector(axis,-2.8).addScaledVector(cross,1.4-.12*u);p.y=1.71;target=anchor(f,1.30);}
+  else{cut=11;name='06B — diálogo / plano conjunto';lens=28;const mid=hero.clone().lerp(friend,.5),separation=hero.distanceTo(friend);p=mid.clone().addScaledVector(cross,Math.max(4.1,(separation+.85)*lens/(36*.79)));p.y=1.72;target=mid.clone();target.y=1.22;}
+  break}
  case 6:{const u=q((t-24)/2);name='07 — arremesso do amigo';lens=35;p=friend.clone().add(V(-3.25+.18*u,1.74,-2.1));target=anchor(f,1.38).lerp(ball,clamp((t-24.58)*.8,0,.52));target.y=clamp(target.y,1.3,3.1);break}
  case 7:{const u=q((t-26)/2),eye=head(h);name='08 — reação / close';lens=55;p=hero.clone().addScaledVector(axis,2.65-.15*u).addScaledVector(cross,-.72);p.y=1.76;target=eye.clone().add(V(0,-.20,0));break}
  default:{name='09 — perseguição / ombro';lens=32;p=hero.clone().addScaledVector(axis,-3.15).addScaledVector(cross,-.58);p.y=1.84;target=hero.clone().lerp(friend,.58);target.y=1.35;if(res>1.1){cut=9;name='10 — revelação / contraplano';lens=42;p=V(5.05,1.74,1.9);target=V(7.05,1.30,4)}break}
@@ -1233,8 +1236,8 @@ function directPrologueCamera(st,c,h,f,ball,t,res,dt,shot){
  if(Math.abs(camera.fov-vfov)>.001){camera.fov=vfov;camera.updateProjectionMatrix()}
  camera.lookAt(cs.aim);camera.updateMatrixWorld(true);
  if(st.shot!==shot){st.shot=shot;document.body.dataset.prologueShot=String(shot)}
- const ndc=head(h).project(camera),speed=changed?0:old.distanceTo(cs.pos)/Math.max(dt,.001),angular=changed?0:THREE.MathUtils.radToDeg(cs.lastQ.angleTo(camera.quaternion))/Math.max(dt,.001);cs.lastQ.copy(camera.quaternion);
- document.body.dataset.cinematicCamera=JSON.stringify({take:cut,name,lens,cut:changed,speed:+speed.toFixed(3),angular:+angular.toFixed(2),heroHead:[+ndc.x.toFixed(3),+ndc.y.toFixed(3)],position:cs.pos.toArray().map(x=>+x.toFixed(3))});
+ const ndc=head(h).project(camera),fn=head(f).project(camera),hc=anchor(h,1.1).project(camera),fc=anchor(f,1.1).project(camera),speed=changed?0:old.distanceTo(cs.pos)/Math.max(dt,.001),angular=changed?0:THREE.MathUtils.radToDeg(cs.lastQ.angleTo(camera.quaternion))/Math.max(dt,.001);cs.lastQ.copy(camera.quaternion);
+ document.body.dataset.cinematicCamera=JSON.stringify({take:cut,name,lens,cut:changed,speed:+speed.toFixed(3),angular:+angular.toFixed(2),heroHead:[+ndc.x.toFixed(3),+ndc.y.toFixed(3)],friendHead:[+fn.x.toFixed(3),+fn.y.toFixed(3)],heroChest:[+hc.x.toFixed(3),+hc.y.toFixed(3)],friendChest:[+fc.x.toFixed(3),+fc.y.toFixed(3)],position:cs.pos.toArray().map(x=>+x.toFixed(3))});
 }
 function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const target=player.pos.clone();target.y+=1.45;camera.position.set(target.x+.62,target.y+1,target.z+5.2);camera.lookAt(target);$('storyFade').style.opacity=String(1-clamp(story.time/.6,0,1));applyWorldLight(solarState(gameTime),false);renderRadiance();if(story.time>=1.2)endStory();return}
  const st=story,c=court;if(document.hidden)return;if(mobileGPU){const budgetNow=performance.now();st.budgetTime=(st.budgetTime||0)+Math.min(1,(budgetNow-(st.budgetLast||budgetNow))/1000);st.budgetLast=budgetNow;st.budgetFrames=(st.budgetFrames||0)+1;if(st.budgetTime>=1.5){const fps=st.budgetFrames/st.budgetTime,old=renderer.getPixelRatio(),cap=iosGPU?1:1.25,next=clamp(old+(fps<24?-.12:fps>30?.04:0),.65,cap);if(Math.abs(next-old)>.025)renderer.setPixelRatio(next);document.body.dataset.prologueBudget=JSON.stringify({fps:Math.round(fps),ratio:next});st.budgetTime=0;st.budgetFrames=0;}}st.presentation=Math.min(45,(st.presentation||0)+dt);st.time=storyTimeline(st.presentation);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
@@ -1295,7 +1298,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.32';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.33';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
