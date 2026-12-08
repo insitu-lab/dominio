@@ -66,3 +66,6 @@ Dribble targets now use the actual shoulder location and measured limb reach. Bo
 
 ## 1.5.17 — DESPERTAR
 Pinned successful male cast export and updated runtime hashes, enabled both new actor roles in cinematic cast mode. Syntax verified; mirror installation and browser/visual validation pending. Menus and saves preserved.
+
+## 1.5.18 — DESPERTAR
+Cinematic court and surrounding surfaces now use existing local photographic Poly Haven textures. Dynamic cinematic shadow refresh, shadow-casting foliage/facade batches and revised filtering; low mode retains shadow disable. Inline syntax verified; screenshots and performance validation pending. Menus and saves unchanged.
