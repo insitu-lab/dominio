@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
 <meta name="theme-color" content="#10121b"/>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.16 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.17 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -649,7 +649,7 @@ function updateHumanAssets(dt){humanAssetClock+=dt;if(humanAssetClock<.45)return
 async function loadPinnedModel(loader,folder,slug,v,lod){const local='./assets/'+folder+'/'+slug+'-v'+v+'-lod'+lod+'.glb',remote=PEOPLE_BASE+slug+'/v'+v+'/lod'+lod+'.glb';let last;for(const url of [local,remote]){const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),16000);try{const res=await fetch(url,{signal:ctrl.signal});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.arrayBuffer();if(data.byteLength!==pinnedModelSizes[slug+'-v'+v+'-lod'+lod])throw Error('Unexpected GLB size');const dv=new DataView(data);if(dv.getUint32(0,true)!==0x46546c67||dv.getUint32(4,true)!==2||dv.getUint32(8,true)!==data.byteLength)throw Error('Invalid GLB header');return await loader.parseAsync(data,new URL('.',new URL(url,location.href)).href)}catch(e){last=e}finally{clearTimeout(timeout)}}throw last}
 async function loadCinematicCast(loader){
  document.body.dataset.castAssets='loading';
- const specs=[['castHero','dominio-hero',7696004,'c720a0cb7258398c34fa16083ffc5db1ff0c7d905ad2aa1cf2596b2020009369'],['castFriend','dominio-friend',8609372,'b5cdd61435f20f641c48ee8d83dc0283cda812ba20ebf1f9227ce3d9244e5199']];
+ const specs=[['castHero','dominio-hero',8518772,'567344a0f9ab44cc737d41469601a952065f408fe37d9a3eb97f1fc887bf9e85'],['castFriend','dominio-friend',7379080,'5d6cd31531be6ed0b18426b6f3e0c99ca359b6ec24717e1eee4f01e5fec42341']];
  let count=0;for(const [role,name,size,hash] of specs){try{
   const res=await fetch('./assets/characters/cast/'+name+'.glb');if(!res.ok)throw Error('Cast HTTP '+res.status);
   const bytes=await res.arrayBuffer();if(bytes.byteLength!==size)throw Error('Cast size mismatch');
@@ -940,7 +940,7 @@ function makeCourt(){
  const key=new THREE.DirectionalLight('#ffe2b8',3.1);key.position.set(-11,10,6);key.castShadow=qualityMode!==1;key.shadow.mapSize.set(mobileGPU?1024:2048,mobileGPU?1024:2048);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0002;key.shadow.normalBias=.025;key.shadow.radius=2;const fill=new THREE.DirectionalLight('#b6d4ff',.65);fill.position.set(7,5,-9);world.add(key,key.target,fill,new THREE.HemisphereLight('#c4d8e9','#79634e',.9));
  const ball=new THREE.Mesh(new THREE.SphereGeometry(.12,24,16),mat('#aa592d',.86));ball.castShadow=true;g.add(ball);
  const seam=mat('#362a25',.95);for(const rot of [[0,0,0],[Math.PI/2,0,0],[0,Math.PI/2,0]]){const m=new THREE.Mesh(new THREE.TorusGeometry(.119,.004,6,48),seam);m.rotation.set(...rot);ball.add(m)}
- const actor=(role,x,z)=>{const m=makeHuman(x,z,role==='hero'?'#303b45':'#8c5b43',role==='hero');world.add(m);const castRole=role==='hero'?'castHero':'castFriend';acquireDetailedHuman(m,castRole==='castHero'&&humanAssets.has(castRole)?castRole:role);return m};
+ const actor=(role,x,z)=>{const m=makeHuman(x,z,role==='hero'?'#303b45':'#8c5b43',role==='hero');world.add(m);const castRole=role==='hero'?'castHero':'castFriend';acquireDetailedHuman(m,humanAssets.has(castRole)?castRole:role);return m};
  const hero=actor('hero',0,2),friend=actor('hiker',5.8,5);friend.visible=false;
  return {world,g,hero,friend,ball,bar,key};
 }
@@ -960,7 +960,7 @@ function storyArm(h,side,target,m){
  aim(upper,lower,elbow);aim(lower,hand,goal);return hand.getWorldPosition(sv(0,0,0)).distanceTo(target);
 }
 function storyPose(m,dt,speed,t,hand=null,both=false){
- let h=m.userData.detailedHuman;const castRole=m===court.hero?'castHero':'castFriend';if(!h){acquireDetailedHuman(m,castRole==='castHero'&&humanAssets.has(castRole)?castRole:(m===court.hero?'hero':'hiker'));h=m.userData.detailedHuman}document.body.dataset[m===court.hero?'heroActor':'friendActor']=h?.role||'fallback';
+ let h=m.userData.detailedHuman;const castRole=m===court.hero?'castHero':'castFriend';if(!h){acquireDetailedHuman(m,humanAssets.has(castRole)?castRole:(m===court.hero?'hero':'hiker'));h=m.userData.detailedHuman}document.body.dataset[m===court.hero?'heroActor':'friendActor']=h?.role||'fallback';
  const prev=m.userData.storyPrev;const actual=prev?Math.min(3.4,m.position.distanceTo(prev)/Math.max(.001,dt)):0;m.userData.storyPrev=m.position.clone();
  // Movement uses actual travel, capped within the existing walk clip's useful range.
  const shot=m===court.hero?t>=10.15&&t<12.65:m===court.friend&&t>=24.0&&t<25.95;const captured=h&&shot&&h.clips.shoot?'shoot':null;if(h)animateDetailedHuman(h,dt,speed>0?actual:0,false,0,captured);else animateHuman(m,dt,speed>0?actual:0,t*6);m.updateMatrixWorld(true);if(h){document.body.dataset[m===court.hero?'heroMotion':'friendMotion']=h.active;}
@@ -1119,7 +1119,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.16';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.17';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
