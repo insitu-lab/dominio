@@ -51,3 +51,6 @@ Dialogue preload, diagnostics, duration validation and late cue recovery; six or
 
 ## 1.5.11–1.5.12 — DESPERTAR
 Six recorded voices verified decoded/played in Chromium; original BVH sources extracted and retarget pipeline integrated, initial track-name failure corrected. Two clothed, rigged GLB candidates with 34 real facial targets each generated and mirrored. Experimental cinematic cast available through ?cast=1&prologue=1, not default until visual/runtime validation. Menus and saves preserved. Strict retarget/cast tests pending; no phone performance or phoneme lip sync claim.
+
+## 1.5.13 — DESPERTAR
+Unified canvas-based projection and viewport across gameplay and cinematics; isolate humanoid normalization from animated roots; correct actual experimental actor selection. Added mobile DPR 3 projection and rig-proportion checks and screenshots. Syntax checked; new runtime and iOS validation pending. Menu and save schema unchanged.
