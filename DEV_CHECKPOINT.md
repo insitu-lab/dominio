@@ -32,3 +32,10 @@ Version and listed code sections were verified in the repository. Browser deploy
 
 ### Esclarecimento após testar a 1.4.7
 O jogador considera o menu da 1.4.7 um dos melhores até agora: bonito, aprovado visualmente. Preservar o menu e a identidade visual; não redesenhar. Os efeitos sonoros melhoraram, mas ainda precisam de refinamento e coerência com a animação, sem exagero. Priorizar prólogo narrativo e transição cinematográfica real para o mundo 3D.
+
+## 1.4.8 — PRÓLOGO (2026-12-07)
+Current source blob: 6a422e1ad768d412515c45e38a44d8732813f5b0; game commit 02c70161e2ef10860492f51ce8fbf47a3c3118ca. Supersedes the 1.4.7 baseline above.
+- Approved 1.4.7 menu layout and visual identity preserved.
+- Added skippable 22-second opening using real city 3D camera shots, animated city inhabitants and traffic, cinematic bars and original Portuguese narrative captions. Subsequent entry uses a short 3.5-second transition, no save reset. Reduced-motion preference uses short transition.
+- Refined intro sound envelope: less sub-bass, noise and sharper accents while retaining synchronized cues and underlying score. No recorded dialogue or new voiceover yet.
+- All inline JavaScript passed syntax parsing; not tested on actual browser, phone or gameplay. Next: verify first and subsequent launch, skip, save preservation, camera framing, pacing, audio on device; refine narrative and world visuals based on feedback. The provisional origin story is an initial creative direction, not yet approved by the player.
