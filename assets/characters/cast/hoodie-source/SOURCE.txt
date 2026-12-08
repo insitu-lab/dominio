@@ -1,0 +1,2 @@
+MakeHuman male_casualsuit02 sweater + hood-down extension by CharacterCreator, CC0-1.0 garment output. Pinned upstream: https://github.com/kblood/CharacterCreator/tree/852e48f316b90a0937234886630e4fb4cdfd1f78 ; license notes: https://github.com/kblood/CharacterCreator/blob/852e48f316b90a0937234886630e4fb4cdfd1f78/LICENSE-NOTES.md
+Unfitted source; do not activate in gameplay before retargeting and visual tests.
