@@ -1,0 +1,49 @@
+{
+  "kind": "ara-character",
+  "version": 1,
+  "preset": "The Basketball Player",
+  "params": {
+    "name": "dominio-hero",
+    "seed": 31,
+    "ageYears": 23,
+    "gender": 1,
+    "muscle": 0.58,
+    "weight": 0.49,
+    "height": 0.62,
+    "proportions": 0.65,
+    "makeup": 0,
+    "skinTint": "#f4e0ce",
+    "eyes": "brown",
+    "hair": "short02",
+    "hairTint": "#28201d",
+    "facialHair": "stubble",
+    "expression": "neutral",
+    "outfit": "none",
+    "top": "techwear_jacket",
+    "jacket": "none",
+    "bottom": "cargo_pants",
+    "shoes": "sneakers",
+    "hat": "none",
+    "accessories": [],
+    "faceShapes": true,
+    "speechShapes": true,
+    "faceBones": true,
+    "garmentStyles": {
+      "techwear_jacket": {
+        "pattern": "solid",
+        "color": "#343638",
+        "color2": "#47494c"
+      },
+      "cargo_pants": {
+        "pattern": "khaki",
+        "color": "#202124",
+        "color2": "#353638"
+      },
+      "sneakers": {
+        "pattern": "workwear",
+        "color": "#c4c2b9",
+        "color2": "#313236"
+      }
+    }
+  }
+}
