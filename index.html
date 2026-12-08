@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="DOMÍNIO"/>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{document.documentElement.dataset.pwa='registered';r.update().catch(()=>{})}).catch(e=>{document.documentElement.dataset.pwa='failed';console.warn('PWA registration',e)}))}</script>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.28 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.29 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -1011,16 +1011,16 @@ function storyArm(h,side,target,m){
  const a=upper.getWorldPosition(sv(0,0,0)),b=lower.getWorldPosition(sv(0,0,0)),c=hand.getWorldPosition(sv(0,0,0)),l1=a.distanceTo(b),l2=b.distanceTo(c);
  const d=target.clone().sub(a),len=d.length();if(len<.001||l1<.01||l2<.01)return null;d.divideScalar(len);
  const reach=clamp(len,Math.abs(l1-l2)+.002,(l1+l2)*.985),goal=a.clone().addScaledVector(d,reach);
- const pole=sv(side==='r'?-1:1,-.8,.20).applyAxisAngle(sv(0,1,0),m.rotation.y);pole.addScaledVector(d,-pole.dot(d));if(pole.lengthSq()<.001)pole.set(0,0,1).addScaledVector(d,-d.z);pole.normalize();
+ const pole=sv(side==='r'?-.48:.48,-1,-.24).applyAxisAngle(sv(0,1,0),m.rotation.y);pole.addScaledVector(d,-pole.dot(d));if(pole.lengthSq()<.001)pole.set(0,0,1).addScaledVector(d,-d.z);pole.normalize();
  const along=(l1*l1+reach*reach-l2*l2)/(2*reach),height=Math.sqrt(Math.max(0,l1*l1-along*along)),elbow=a.clone().addScaledVector(d,along).addScaledVector(pole,height);
  const aim=(bone,child,point)=>{const p=bone.getWorldPosition(sv(0,0,0)),from=child.getWorldPosition(sv(0,0,0)).sub(p).normalize(),to=point.clone().sub(p).normalize();if(from.lengthSq()<.5||to.lengthSq()<.5)return;const q=new THREE.Quaternion().setFromUnitVectors(from,to),parent=bone.parent.getWorldQuaternion(new THREE.Quaternion());bone.quaternion.premultiply(parent.clone().invert().multiply(q).multiply(parent));bone.updateMatrixWorld(true)};
  aim(upper,lower,elbow);aim(lower,hand,goal);return hand.getWorldPosition(sv(0,0,0)).distanceTo(target);
 }
 function storyPose(m,dt,speed,t,hand=null,both=false){
  let h=m.userData.detailedHuman;const castRole=m===court.hero?'castHero':'castFriend';if(!h){acquireDetailedHuman(m,humanAssets.has(castRole)?castRole:(m===court.hero?'hero':'hiker'));h=m.userData.detailedHuman}document.body.dataset[m===court.hero?'heroActor':'friendActor']=h?.role||'fallback';
- const prev=m.userData.storyPrev;const actual=prev?Math.min(3.4,m.position.distanceTo(prev)/Math.max(.001,dt)):0;m.userData.storyPrev=m.position.clone();
+ const prev=m.userData.storyPrev;const actual=prev?Math.min(4.5,m.position.distanceTo(prev)/Math.max(.001,dt)):0;m.userData.storyPrev=m.position.clone();
  // Movement uses actual travel, capped within the existing walk clip's useful range.
- const shot=m===court.hero?t>=10.15&&t<12.65:m===court.friend&&t>=24.0&&t<25.95;const captured=h&&shot&&h.clips.shoot?'shoot':null;if(h)animateDetailedHuman(h,dt,speed>0?actual:0,false,0,captured);else animateHuman(m,dt,speed>0?actual:0,t*6);m.updateMatrixWorld(true);if(h){document.body.dataset[m===court.hero?'heroMotion':'friendMotion']=h.active;}
+ const shot=m===court.hero?t>=10.15&&t<12.65:m===court.friend&&t>=24.0&&t<25.95;const captured=h&&shot&&h.clips.shoot?'shoot':null;if(h){animateDetailedHuman(h,dt,speed>0?actual:0,false,0,captured);const hero=m===court.hero,dribble=hero&&t<10,beat=(t*1.6)%1,effort=dribble?.10+.035*Math.cos(beat*Math.PI*2):0;const bend=dribble?.055+effort*.25:0;h.root.rotation.x=-(effort+Math.min(.13,actual*.027));h.root.position.y=-bend;h.root.rotation.z=dribble?.024*Math.sin(beat*Math.PI*2):0;const spine=rigBone(h.root,'spine')||h.root.getObjectByName('Spine');if(spine&&dribble)spine.rotateX(.045+.035*Math.sin(beat*Math.PI*2));}else animateHuman(m,dt,speed>0?actual:0,t*6);m.updateMatrixWorld(true);if(h){document.body.dataset[m===court.hero?'heroMotion':'friendMotion']=h.active;}
  if(hand&&h){let maxError=0;for(const side of both?['r','l']:['r']){const offset=both?sv(side==='r'?-.09:.09,0,0).applyAxisAngle(sv(0,1,0),m.rotation.y):sv(0,0,0);const e=storyArm(h,side,hand.clone().add(offset),m);if(e!==null)maxError=Math.max(maxError,e)}document.body.dataset.prologueIKError=maxError.toFixed(4)}
  else if(hand){const rig=m.userData.rig;rig.arms[1].shoulder.rotation.x=-1.05;rig.arms[1].elbow.rotation.x=-.65;}
  if(h)performStoryFace(h,m,dt,t,hand);
@@ -1111,11 +1111,11 @@ function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const t
  const st=story,c=court;if(document.hidden)return;if(mobileGPU){const budgetNow=performance.now();st.budgetTime=(st.budgetTime||0)+Math.min(1,(budgetNow-(st.budgetLast||budgetNow))/1000);st.budgetLast=budgetNow;st.budgetFrames=(st.budgetFrames||0)+1;if(st.budgetTime>=1.5){const fps=st.budgetFrames/st.budgetTime,old=renderer.getPixelRatio(),cap=iosGPU?1:1.25,next=clamp(old+(fps<24?-.12:fps>30?.04:0),.65,cap);if(Math.abs(next-old)>.025)renderer.setPixelRatio(next);document.body.dataset.prologueBudget=JSON.stringify({fps:Math.round(fps),ratio:next});st.budgetTime=0;st.budgetFrames=0;}}st.time=Math.min(32,st.time+dt);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
  h.position.set(0,0,2);f.position.set(5.8,0,5);f.visible=t>=19.5;storyFace(h,0,-8);storyFace(f,0,2);
  let bp=sv(.36,1.1,1.6),hh=null,fh=null,hs=0,fs=0,caption='';
- if(t<10){const beat=(t*1.6)%1,u=beat<.5?beat*2:(1-beat)*2;const floor=.12,top=1.02;const rig=h.userData.detailedHuman,shoulder=rig&&rigBone(rig.root,'upperarm_R'),elbow=rig&&rigBone(rig.root,'forearm_R'),wrist=rig&&rigBone(rig.root,'hand_R');let origin=h.position.clone().add(sv(.22,1.35,0).applyAxisAngle(sv(0,1,0),h.rotation.y)),reach=.52;if(shoulder&&elbow&&wrist){h.updateMatrixWorld(true);origin=shoulder.getWorldPosition(sv(0,0,0));reach=origin.distanceTo(elbow.getWorldPosition(sv(0,0,0)))+elbow.getWorldPosition(sv(0,0,0)).distanceTo(wrist.getWorldPosition(sv(0,0,0)))}const forward=sv(0,0,1).applyAxisAngle(sv(0,1,0),h.rotation.y);bp.copy(origin).addScaledVector(forward,reach*.38);const apex=Math.max(.65,origin.y-reach*.48-.10);bp.y=floor+(apex-floor)*(1-u*u);hh=bp.clone().add(sv(0,.10,0));const delta=hh.clone().sub(origin);if(delta.length()>reach*.88)hh.copy(origin).add(delta.setLength(reach*.88));const count=Math.floor(t*1.6);if(beat>=.5&&st.lastBounce!==count){st.lastBounce=count;storySfx('bounce')}}
+ if(t<10){const beat=(t*1.6)%1,u=beat<.5?beat*2:(1-beat)*2;const floor=.12,top=1.02;const rig=h.userData.detailedHuman,shoulder=rig&&rigBone(rig.root,'upperarm_R'),elbow=rig&&rigBone(rig.root,'forearm_R'),wrist=rig&&rigBone(rig.root,'hand_R');let origin=h.position.clone().add(sv(.22,1.35,0).applyAxisAngle(sv(0,1,0),h.rotation.y)),reach=.52;if(shoulder&&elbow&&wrist){h.updateMatrixWorld(true);origin=shoulder.getWorldPosition(sv(0,0,0));reach=origin.distanceTo(elbow.getWorldPosition(sv(0,0,0)))+elbow.getWorldPosition(sv(0,0,0)).distanceTo(wrist.getWorldPosition(sv(0,0,0)))}const forward=sv(0,0,1).applyAxisAngle(sv(0,1,0),h.rotation.y);bp.copy(origin).addScaledVector(forward,reach*.38);const apex=Math.max(.65,origin.y-reach*.48-.10);bp.y=floor+(apex-floor)*(1-u*u);hh=bp.clone().add(sv(0,.10+Math.max(0,u-.22)*.28,0));hh.y=Math.max(hh.y,origin.y-reach*.73);const delta=hh.clone().sub(origin);if(delta.length()>reach*.88)hh.copy(origin).add(delta.setLength(reach*.88));const count=Math.floor(t*1.6);if(beat>=.5&&st.lastBounce!==count){st.lastBounce=count;storySfx('bounce')}}
  else if(t<11.2){const u=storyEase((t-10)/1.2);bp=sv(-.34,1.02,1.57).lerp(sv(0,1.93,1.55),u);hh=bp.clone()}
  else if(t<12.7){bp=storyBallPath(st.heroRelease||sv(0,1.93,1.55),sv(.57,3.12,-7.82),(t-11.2)/1.5,2.45);hh=t<11.55?sv(0,2.05,1.35):null}
  else if(t<15){bp=storyBallPath(sv(.57,3.12,-7.82),sv(1.1,.18,-4.5),(t-12.7)/2.3,.55);if(st.lastBounce!==99){st.lastBounce=99;storySfx('rim')}}
- else if(t<19.5){const u=storyEase((t-15)/2.2);h.position.set(1.1*u,0,2-6.1*u);hs=t<17.2?3:0;storyFace(h,1.1,-5);const pickup=storyEase((t-17.2)/.85);bp=sv(1.1,.12,-4.5).lerp(sv(1.1,1.05,-4.48),pickup);hh=t>=17.2?bp.clone():null}
+ else if(t<19.5){const u=clamp((t-15)/2.2,0,1),travel=u<.15?u*u/.3:u>.85?.85+(u-.85)-(u-.85)**2/.3:u-.075;const k=clamp(travel/.85,0,1);h.position.set(1.1*k,0,2-6.1*k);hs=t<17.2?3:0;storyFace(h,1.1,-5);const pickup=storyEase((t-17.2)/.85);bp=sv(1.1,.12,-4.5).lerp(sv(1.1,1.05,-4.48),pickup);hh=t>=17.2?bp.clone():null}
  else if(t<23){h.position.set(1.1,0,-4.1);f.position.set(5.8-(t-19.5)*.85,0,5-(t-19.5)*1.5);fs=1.9;storyFace(h,f.position.x,f.position.z);storyFace(f,h.position.x,h.position.z);bp=sv(1.1,1.05,-4.1).add(sv(0,0,.40).applyAxisAngle(sv(0,1,0),h.rotation.y));hh=bp.clone();caption=t>20.3?'AMIGO — Errou de novo? Passa aí.':''}
  else if(t<24){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(h,2.8,-.25);storyFace(f,1.1,-4.1);bp=storyBallPath(st.passRelease||sv(1.35,1.12,-3.8),sv(2.8,1.3,-.6),t-23,.28);hh=t<23.25?h.position.clone().add(sv(0,1.3,.60).applyAxisAngle(sv(0,1,0),h.rotation.y)):null;fh=t>23.68?bp.clone():null}
  else if(t<26){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(f,0,-8);bp=t<24.6?sv(2.8,1.3,-.6).lerp(sv(2.8,1.85,-.65),storyEase((t-24)/.6)):storyBallPath(st.friendRelease||sv(2.8,1.85,-.65),sv(0,3.08,-7.94),(t-24.6)/1.4,2.2);fh=t<24.6?bp.clone():t<24.95?sv(2.8,2.05,-.85):null;storyFace(h,0,-8)}
@@ -1129,8 +1129,8 @@ function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const t
  ball.position.copy(bp);ball.rotation.set(t*3.6,t*.8,t*1.2);
  const focus=sv(h.position.x,1.4,h.position.z),cam=sv(0,2,5);
  if(t<4){cam.set(-4.5+.68*t,1.9,4.5-.45*t);focus.set(0,1.05,1.7)}
- else if(t<8){cam.set(1.8,1.15,1.05-(t-4)*.10);focus.set(.17,1.0,1.65)}
- else if(t<11){cam.set(.68,1.68,.92);focus.set(0,1.56,2)}
+ else if(t<8){const u=storyEase((t-4)/4);cam.set(2.25-.22*u,1.72,.45-.15*u);focus.set(.02,1.31,1.93)}
+ else if(t<11){const head=h.userData.detailedHuman&&rigBone(h.userData.detailedHuman.root,'head');const eye=head?head.getWorldPosition(sv(0,0,0)):h.position.clone().add(sv(0,1.68,0));cam.copy(eye).add(sv(1.03,.03,-1.90));focus.copy(eye).add(sv(0,-.23,0))}
  else if(t<15){cam.set(3.6,2.3,4.4);focus.copy(bp).lerp(sv(0,1.5,1.6),.25)}
  else if(t<19.5){cam.copy(h.position).add(sv(-2.2,1.9,2.8));focus.y=1.2}
  else if(t<24){cam.set(-1.9,1.8,-.8);focus.copy(h.position).lerp(f.position,.47);focus.y=1.4}
@@ -1141,7 +1141,7 @@ function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const t
  if(st.shot!==shot){st.shot=shot;document.body.dataset.prologueShot=String(shot)}
  $('storyCaption').textContent=tickPrologueDialogue(st,t,res);$('storyFade').style.opacity=String(Math.max(0,1-t/1.8,res>6.05?clamp((res-6.05)/1,0,1):0));
  if(t>=32&&res===0){$('storyAction').hidden=false;$('storyScene').classList.add('qte');$('storyMeter').firstElementChild.style.width=(st.press/8*100)+'%'}
- document.body.dataset.prologuePhase=res>0?'reveal':t>=32?'interaction':t>=19.5?'friend':'basketball';document.body.dataset.prologueModels=String(Number(!!h.userData.detailedHuman)+Number(!!f.userData.detailedHuman));document.body.dataset.prologueSeparation=h.position.distanceTo(f.position).toFixed(3);camera.position.copy(cam);camera.fov=[49,43,36,53,50,43,51,34,47][shot];camera.updateProjectionMatrix();camera.lookAt(focus);renderer.toneMappingExposure=1.02;renderCourtFrame(c.world);if(res>7.1)endStory();
+ document.body.dataset.prologuePhase=res>0?'reveal':t>=32?'interaction':t>=19.5?'friend':'basketball';document.body.dataset.prologueModels=String(Number(!!h.userData.detailedHuman)+Number(!!f.userData.detailedHuman));document.body.dataset.prologueSeparation=h.position.distanceTo(f.position).toFixed(3);camera.position.copy(cam);camera.fov=[49,43,41,53,50,43,51,34,47][shot];camera.updateProjectionMatrix();camera.lookAt(focus);renderer.toneMappingExposure=1.10;renderCourtFrame(c.world);if(res>7.1)endStory();
 }
 const moneyFmt=n=>'R$ '+Math.round(n).toLocaleString('pt-BR'),propertyKey=l=>l.x.toFixed(1)+','+l.z.toFixed(1);
 const missions=[{id:'explore',title:'Conheça a cidade',detail:'Visite seis lugares diferentes.',goal:6,reward:120000,progress:()=>visited.size},{id:'drive',title:'Rei das avenidas',detail:'Dirija 500 metros pelas ruas.',goal:500,reward:180000,progress:()=>driven},{id:'empire',title:'Império urbano',detail:'Compre três propriedades.',goal:3,reward:250000,progress:()=>owned.size},{id:'guardian',title:'Guardião de Nova Aurora',detail:'Derrote cinco criaturas.',goal:5,reward:300000,progress:()=>killCount},{id:'citizen',title:'Uma cidade melhor',detail:'Alcance 30 pontos de reputação.',goal:30,reward:200000,progress:()=>reputation}];
@@ -1176,7 +1176,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.28';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.29';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
