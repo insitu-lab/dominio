@@ -18,3 +18,6 @@ Preserved 1.4.7 menu appearance; added a skippable in-engine opening with narrat
 
 ## 1.5.0 — DISTRITO
 Central urban pilot with mounted signage, varied storefronts, street and sidewalk details, corrected road markings and sidewalk-based NPC paths. Secondary building dimensions adjusted for clearance without changing property coordinates. Syntax and geometric checks passed; device validation pending.
+
+## 1.5.1 — PRESENÇA
+Added a version-pinned CC0 GLB character loader, animated model pooling and a procedural fallback. Idle/walk blending is implemented; real asset loading and mobile gameplay still require verification. No menu or save changes.
