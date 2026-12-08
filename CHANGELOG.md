@@ -36,3 +36,6 @@ Central sidewalk start, corrected third-person orientation and cinematic framing
 
 ## 1.5.6 — RUA VIVA (update reliability)
 Fixed stale hardcoded menu version and distinguished repository releases from published builds. Recheck before same-origin update, timeout and explicit pending/unverified states. Nine release-state cases and inline script parsing passed. Actual Pages publication and iOS behavior pending.
+
+## 1.5.7 — DESPERTAR
+Experimental in-engine basketball prologue, friend rivalry, shoulder-camera confrontation, eight-tap strength reveal, dedicated court, scripted camera and ball motion, subtitles and provisional sound effects. Existing saves and menu preserved; skippable and reduced-motion path. Syntax checked; cinematic screenshots and runtime tests pending. Dedicated sports/facial animation and voice recordings not yet present.
