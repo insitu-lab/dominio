@@ -54,6 +54,9 @@ try {
  console.log(JSON.stringify({before:before.position,after:after.position,movement}));
  if(movement<.15||before.wealth!==after.wealth||errors.length)throw Error('Movement/persistence smoke failed');
  await page.screenshot({path:'smoke-output/walking.png'});
+ const audio=await page.evaluate(()=>({state:document.body.dataset.prologueVoices||'unreported',played:Number(document.body.dataset.prologuePlayed||0),errors:document.body.dataset.prologueVoiceErrors||'{}'}));
+ console.log('Prologue audio',JSON.stringify(audio));fs.writeFileSync('smoke-output/audio-validation.json',JSON.stringify(audio,null,2));
+ if(audio.state!=='ready:6'||audio.played!==6)throw Error('Recorded dialogue incomplete (see audio-validation.json); gameplay checks above are independent.');
 } finally {
  fs.writeFileSync('smoke-output/diagnostics.json',JSON.stringify({errors,warnings,failed},null,2));
  await browser.close();
