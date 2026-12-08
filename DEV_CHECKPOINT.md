@@ -22,3 +22,10 @@ Establish durable documentation and frequent commit/checkpoint workflow. Gamepla
 
 ## Validation and limitations
 Version and listed code sections were verified in the repository. Browser deployment, real gameplay, performance, and the earlier conversation history have not been verified or reconstructed here. The exact latest runtime state may differ from source. Do not interpret this checkpoint as a full transcript or a completed gameplay test.
+
+## Feedback direto do jogador — 2026-12-07
+- O menu entra diretamente no gameplay; falta uma cutscene de abertura e uma história que dê sentido ao mundo e ao personagem.
+- Os sons da introdução não combinam com a animação e estão exagerados; devem ser contidos, coerentes e sincronizados.
+- O jogo ainda parece sem alma, feio e estranho. A prioridade é identidade audiovisual e narrativa, não apenas resolução, efeitos ou um menu bonito.
+- Captura fornecida mostra o menu 1.4.6, com atualização disponível; o repositório precisa ser consultado antes de alterar a versão mais recente.
+- Manter a identidade de mundo aberto urbano original, com liberdade de sandbox; narrativa deve contextualizar e não restringir essa liberdade.
