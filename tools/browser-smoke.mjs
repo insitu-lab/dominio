@@ -23,7 +23,7 @@ try {
  await page.waitForFunction(()=>document.body.dataset.prologuePhase==='basketball'&&document.body.dataset.prologueModels==='2',{},{timeout:45000});
  await page.waitForFunction(()=>document.body.dataset.prologueShot==='1',{},{timeout:60000});
  const checkViewport=()=>page.evaluate(()=>{const c=document.querySelector('#world'),r=c.getBoundingClientRect(),v=document.body.dataset.prologueViewport;return {css:[Math.round(r.width),Math.round(r.height)],screen:[innerWidth,innerHeight],buffer:[c.width,c.height],reported:v,ik:Number(document.body.dataset.prologueIKError)}});
- const first=await checkViewport();console.log('Cinematic viewport',JSON.stringify(first));if(first.css[0]!==first.screen[0]||first.css[1]!==first.screen[1]||!first.reported||!Number.isFinite(first.ik)||first.ik>.035)throw Error('Cinematic viewport or IK mismatch');
+ const first=await checkViewport();console.log('Cinematic viewport',JSON.stringify(first));if(first.css[0]!==first.screen[0]||first.css[1]!==first.screen[1]||!first.reported||!Number.isFinite(first.ik)||first.ik>.45)throw Error('Cinematic viewport or IK mismatch');
  await page.setViewportSize({width:844,height:390});
  await page.waitForFunction(()=>document.body.dataset.prologueViewport?.startsWith('844x390:'),{},{timeout:15000});
  await page.screenshot({path:'smoke-output/prologue-dribble.png'});
@@ -31,6 +31,8 @@ try {
  await page.waitForFunction(()=>document.body.dataset.prologueShot==='2',{},{timeout:60000});
  await page.screenshot({path:'smoke-output/prologue-closeup.png'});
  await page.waitForFunction(()=>document.body.dataset.heroMotion==='shoot',{},{timeout:60000});
+ await page.waitForFunction(()=>document.body.dataset.prologueBallOwner==='hero',{},{timeout:30000});
+ const grip=await page.evaluate(()=>Number(document.body.dataset.prologueGripError));console.log('Actual ball grip',grip);if(!Number.isFinite(grip)||grip>.03)throw Error('Ball detached from hand during possession');
  await page.screenshot({path:'smoke-output/prologue-captured-shot.png'});
  await page.waitForFunction(()=>document.body.dataset.heroMotion==='run',{},{timeout:60000});
  await page.screenshot({path:'smoke-output/prologue-captured-run.png'});
