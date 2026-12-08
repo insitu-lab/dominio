@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="DOMÍNIO"/>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{document.documentElement.dataset.pwa='registered';r.update().catch(()=>{})}).catch(e=>{document.documentElement.dataset.pwa='failed';console.warn('PWA registration',e)}))}</script>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.26 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.27 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -661,7 +661,7 @@ async function loadCinematicCast(loader){
  if(explicit!=='full'){try{
   let selected='urban';let response=await fetch(folder+selected+'/manifest.json',{cache:'no-store'});if(!response.ok){selected='mobile';response=await fetch(folder+selected+'/manifest.json',{cache:'no-store'});}if(!response.ok)throw Error('Mobile cast unavailable');
   const manifest=await response.json();if(manifest.version!==1||manifest.models?.length!==2)throw Error('Invalid mobile manifest');
-  specs=['castHero','castFriend'].map((role,i)=>{const name=i?'dominio-friend':'dominio-hero',v=manifest.models.find(m=>m.role===role&&m.name===name);if(!v||!Number.isInteger(v.bytes)||v.bytes<=0||v.bytes>6000000||!Number.isInteger(v.triangles)||v.triangles>50000||v.triangles<=0||!Number.isFinite(v.morphBytes)||v.morphBytes>48000000||!/^[a-f0-9]{64}$/.test(v.sha256))throw Error('Mobile asset budget');return [role,name,v.bytes,v.sha256]});folder+=selected+'/';variant=selected;
+  specs=['castHero','castFriend'].map((role,i)=>{const name=i?'dominio-friend':'dominio-hero',v=manifest.models.find(m=>m.role===role&&m.name===name);if(!v||!Number.isInteger(v.bytes)||v.bytes<=0||v.bytes>6000000||!Number.isInteger(v.triangles)||v.triangles>52000||v.triangles<=0||!Number.isFinite(v.morphBytes)||v.morphBytes>48000000||!/^[a-f0-9]{64}$/.test(v.sha256))throw Error('Mobile asset budget');return [role,name,v.bytes,v.sha256]});folder+=selected+'/';variant=selected;
  }catch(e){if(iosGPU&&explicit!=='1'){document.body.dataset.castAssets='disabled';document.body.dataset.castVariant='legacy';return}console.warn('Mobile cast fallback',e);}}
  document.body.dataset.castVariant=variant;
  let count=0;for(const [role,name,size,hash] of specs){try{
@@ -924,7 +924,7 @@ async function attachCourtTrees(g,fallback){
   if(court?.g!==g){disposeCourtTree(asset.scene);return}
   const root=asset.scene;root.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(root),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   if(!Number.isFinite(size.y)||size.y<.1||size.y>100){disposeCourtTree(root);throw Error('Invalid tree bounds')}
-  const positions=mobileGPU?[[-11.8,-9],[-11.8,6],[11.8,-7],[11.8,7]]:[[-11.8,-10],[-11.8,0],[-11.8,10],[11.8,-10],[11.8,0],[11.8,10]];
+  const positions=mobileGPU?[[-10.4,-9],[-10.4,6],[10.4,-7],[10.4,7]]:[[-10.4,-10],[-10.4,0],[-10.4,10],[10.4,-10],[10.4,0],[10.4,10]];
   const trees=new THREE.Group(),tex=g.userData.courtTextures;
   root.traverse(o=>{if(o.isMesh){o.receiveShadow=true;for(const m of [].concat(o.material||[]))for(const v of Object.values(m))if(v?.isTexture)tex.add(v)}});
   positions.forEach(([x,z],i)=>{const copy=root.clone(true),holder=new THREE.Group(),scale=(5.6+(i%3)*.45)/size.y;copy.position.sub(new THREE.Vector3(center.x,bounds.min.y,center.z));holder.add(copy);holder.position.set(x,.10,z);holder.rotation.y=i*2.399;holder.scale.setScalar(scale);copy.traverse(o=>{if(o.isMesh)o.castShadow=qualityMode!==1&&(!mobileGPU||i<2)});trees.add(holder)});
@@ -933,8 +933,8 @@ async function attachCourtTrees(g,fallback){
 }
 function makeCourt(){
  const world=new THREE.Scene();world.background=new THREE.Color('#a9b7c3');world.fog=new THREE.Fog('#a9b7c3',38,115);world.environment=scene.environment;
- const g=new THREE.Group();g.userData.courtTextures=new Set();world.add(g);const asphalt=mat('#39464b',.94),courtMat=mat('#546c68',.87),paint=mat('#ded9c5',.8),metal=mat('#3d4848',.52,.4),rimMat=mat('#b4482b',.52,.3);
- registerAvenueMaterial(asphalt,'road','#777a78',.52);registerAvenueMaterial(courtMat,'concrete','#708c80',.28);cube(110,.2,110,asphalt,0,-.13,0,g);cube(15,.1,22,courtMat,0,.01,0,g);cube(5.1,.012,5.8,registerAvenueMaterial(mat('#78615a',.86),'concrete','#865e50',.34),0,.066,-7.4,g);
+ const g=new THREE.Group();g.userData.courtTextures=new Set();world.add(g);const asphalt=mat('#39464b',.94),courtMat=mat('#3e5356',.91),paint=mat('#ded9c5',.8),metal=mat('#3d4848',.52,.4),rimMat=mat('#b4482b',.52,.3);
+ registerAvenueMaterial(asphalt,'road','#777a78',.52);registerAvenueMaterial(courtMat,'concrete','#526568',.36);cube(110,.2,110,asphalt,0,-.13,0,g);cube(15,.1,22,courtMat,0,.01,0,g);cube(5.1,.012,5.8,registerAvenueMaterial(mat('#78615a',.86),'concrete','#865e50',.34),0,.066,-7.4,g);
  for(const x of [-7.2,7.2])courtLine(g,x,0,.075,21.4,paint);
  for(const z of [-10.6,0,10.6])courtLine(g,0,z,14.4,.075,paint);
  for(const x of [-2.55,2.55])courtLine(g,x,-7.4,.075,5.8,paint);
@@ -957,26 +957,36 @@ function makeCourt(){
  meshPanel(22,-8,0,Math.PI/2);meshPanel(22,8,0,Math.PI/2);meshPanel(16,0,-11,0);
  const bar=cube(.11,1.9,.11,metal,7.78,.95,4.0,g);
  // Four-sided neighborhood, built in batches to limit mobile draw calls.
- const facadeMats=[avenueBrick,avenueConcrete,applyPBR(mat('#b5a18e',.88),'concrete',.35),applyPBR(mat('#77858c',.88),'concrete',.35)];
- const trim=mat('#c2b6a4',.82),glass=mat('#344955',.25,.25),dark=mat('#34373b',.77),walk=registerAvenueMaterial(mat('#9b9890',.9),'concrete','#c0b9ad',.45);
+ const facadeMats=[registerAvenueMaterial(mat('#49697a',.91),'concrete','#53778b',.52),registerAvenueMaterial(mat('#b1a18a',.92),'concrete','#c2af94',.55),avenueBrick,registerAvenueMaterial(mat('#92948c',.9),'concrete','#b1b2a8',.45)];
+ const trim=applyPBR(mat('#bcb4a6',.91),'concrete',.28),glass=mat('#18262e',.43,.08),dark=mat('#262b2c',.78),walk=registerAvenueMaterial(mat('#9b9890',.9),'concrete','#c0b9ad',.45);
  const batches=new Map();const add=(m,x,y,z,w,h,d)=>{if(!batches.has(m))batches.set(m,[]);batches.get(m).push([x,y,z,w,h,d])};
  for(const side of [-1,1]){cube(5,.18,37,walk,side*12,.02,0,g);cube(24,.18,4,walk,0,.02,side*14,g)}
  for(let side=0;side<4;side++){const horizontal=side<2,sign=side%2?1:-1;
- for(let i=0;i<5;i++){const along=-24+i*12,h=8+((i*7+side*3)%5)*2.8,w=10.8,d=7.8,outer=sign*(horizontal?23:29),front=outer-sign*d/2;
+ for(let i=0;i<5;i++){const along=-24+i*12,h=6.5+((i+side)%3)*2.65,w=11.7,d=7.8,outer=sign*(horizontal?19:21),front=outer-sign*d/2;
  const x=horizontal?along:outer,z=horizontal?outer:along,m=facadeMats[(i+side)%4];
  add(m,x,h/2,z,horizontal?w:d,h,horizontal?d:w);
  add(trim,x,h+.13,z,horizontal?w+.35:d+.35,.26,horizontal?d+.35:w+.35);
- for(let y=2.2;y<h-1;y+=2.8){for(let j=-1;j<=1;j++){const u=along+j*3.1,wx=horizontal?u:front-sign*.07,wz=horizontal?front-sign*.07:u;add(trim,wx,y,wz,horizontal?1.65:.13,1.88,horizontal?.13:1.65);add(glass,horizontal?wx:wx-sign*.09,y,horizontal?wz-sign*.09:wz,horizontal?1.42:.12,1.59,horizontal?.12:1.42);add(dark,horizontal?wx:wx-sign*.16,y,horizontal?wz-sign*.16:wz,horizontal?.065:.08,1.62,horizontal?.08:.065)}
+ for(let y=2.2;y<h-1;y+=2.8){for(let j=-1;j<=1;j++){const u=along+j*3.1,wx=horizontal?u:front-sign*.07,wz=horizontal?front-sign*.07:u;add(trim,wx,y,wz,horizontal?1.65:.13,1.88,horizontal?.13:1.65);add(glass,horizontal?wx:wx-sign*.09,y,horizontal?wz-sign*.09:wz,horizontal?1.42:.12,1.59,horizontal?.12:1.42);for(let v=-2;v<=2;v++){const off=v*.24;add(dark,horizontal?wx+off:wx-sign*.18,y,horizontal?wz-sign*.18:wz+off,horizontal?.032:.07,1.63,horizontal?.07:.032)}add(dark,horizontal?wx:wx-sign*.18,y+.12,horizontal?wz-sign*.18:wz,horizontal?1.42:.07,.035,horizontal?.07:1.42)}
  const xx=horizontal?along:front-sign*.19,zz=horizontal?front-sign*.19:along;add(trim,xx,y-1.05,zz,horizontal?w:.42,.14,horizontal?.42:w);}
  add(dark,horizontal?along:front-sign*.12,1.18,horizontal?front-sign*.12:along,horizontal?3.2:.18,2.4,horizontal?.18:3.2);
  }}
  for(const [m,shapes] of batches){if(facadeMats.includes(m)){for(const [x,y,z,w,h,d] of shapes){const facade=new THREE.Mesh(tiledBox(w,h,d).clone(),m);facade.position.set(x,y,z);facade.scale.set(w,h,d);facade.castShadow=qualityMode!==1;facade.receiveShadow=true;g.add(facade)}}else instancedBoxes(shapes,m,g);}
+ // Reference court has weathered boundary walls, painted logos, curb and cracks.
+ const wallMat=registerAvenueMaterial(mat('#817d72',.98),'concrete','#9c9687',.5);
+ cube(16,.84,.24,wallMat,0,.42,-12.35,g);cube(16,.09,.36,trim,0,.885,-12.35,g);
+ for(const x of [-8.8,8.8]){cube(.21,.15,22.6,wallMat,x,.075,0,g);cube(.32,.82,22,wallMat,x+(x<0?-2:2),.41,0,g)}
+ const logoCanvas=document.createElement('canvas');logoCanvas.width=256;logoCanvas.height=128;const lc=logoCanvas.getContext('2d');lc.strokeStyle='#e7e0cf';lc.lineWidth=13;lc.lineCap='round';lc.beginPath();lc.moveTo(128,64);lc.bezierCurveTo(93,11,44,11,44,64);lc.bezierCurveTo(44,117,93,117,128,64);lc.bezierCurveTo(163,11,212,11,212,64);lc.bezierCurveTo(212,117,163,117,128,64);lc.stroke();const logoTex=new THREE.CanvasTexture(logoCanvas);logoTex.colorSpace=THREE.SRGBColorSpace;g.userData.courtTextures.add(logoTex);const logo=new THREE.Mesh(new THREE.PlaneGeometry(1.23,.615),new THREE.MeshStandardMaterial({map:logoTex,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1}));logo.position.set(5.8,.48,-12.222);g.add(logo);
+ const wear=document.createElement('canvas');wear.width=wear.height=1024;const wc=wear.getContext('2d');let seed=8131;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+ for(let i=0;i<7800;i++){const x=rand()*1024,y=rand()*1024,r=1+rand()*8;wc.fillStyle=rand()>.5?'rgba(220,210,190,.07)':'rgba(27,25,23,.08)';wc.fillRect(x,y,r,r*(.2+rand()))}
+ for(let i=0;i<36;i++){const x=rand()*1024,y=rand()*1024,rx=12+rand()*65,ry=7+rand()*32;wc.save();wc.translate(x,y);wc.scale(rx,ry);const gradient=wc.createRadialGradient(0,0,.04,0,0,1);gradient.addColorStop(0,'rgba(202,193,173,.16)');gradient.addColorStop(1,'rgba(202,193,173,0)');wc.fillStyle=gradient;wc.fillRect(-1,-1,2,2);wc.restore()}
+ for(let i=0;i<13;i++){let x=rand()*1024,y=rand()*1024;wc.strokeStyle='rgba(24,24,22,.35)';wc.lineWidth=.6+rand()*1.5;wc.beginPath();wc.moveTo(x,y);for(let j=0;j<6;j++){x+=(rand()-.5)*39;y+=9+rand()*20;wc.lineTo(x,y)}wc.stroke()}
+ const wearTex=new THREE.CanvasTexture(wear);wearTex.colorSpace=THREE.SRGBColorSpace;g.userData.courtTextures.add(wearTex);const worn=new THREE.Mesh(new THREE.PlaneGeometry(15,22),new THREE.MeshStandardMaterial({map:wearTex,roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));worn.rotation.x=-Math.PI/2;worn.position.y=.073;worn.receiveShadow=true;g.add(worn);
  const bark=applyPBR(mat('#67503c',.95),'wood',.55),greens=['#455c36','#607949','#354c30','#758752'].map(x=>mat(x,.94));
  const treeFallback=new THREE.Group();g.add(treeFallback);const leafGeo=new THREE.IcosahedronGeometry(1,1),leafGroups=greens.map(()=>[]);for(const x of [-13.8,13.8])for(const z of [-10,0,10]){cyl(.15,.27,3.8,bark,x,1.9,z,treeFallback);for(let j=0;j<24;j++){const angle=j*2.39996,r=.4+1.25*Math.sqrt((j+1)/24),y=3.45+.95*Math.sin(j*1.73);leafGroups[j%4].push([x+Math.cos(angle)*r,y,z+Math.sin(angle)*r,.58+(j%3)*.15,.46+(j%4)*.09,.57+(j%5)*.07,0,j*.6,0])}}
  leafGroups.forEach((shapes,i)=>{const leaves=instanceModels(shapes,leafGeo,greens[i],treeFallback);if(leaves)leaves.castShadow=qualityMode!==1;});
  const benchWood=applyPBR(mat('#846449',.85),'wood',.42);
  for(const x of [-9.7,9.7]){for(let j=0;j<4;j++)cube(2.7,.075,.13,benchWood,x,.53,2.45+j*.15,g);for(let j=0;j<3;j++)cube(2.7,.13,.075,benchWood,x,.83+j*.15,2.82,g);for(const dx of [-1,1]){cube(.10,.52,.48,metal,x+dx,.26,2.7,g);cube(.08,.68,.08,metal,x+dx,.84,2.82,g)}}
- const key=new THREE.DirectionalLight('#ffd3a0',3.3);key.position.set(-12,8,7);key.castShadow=qualityMode!==1;key.shadow.mapSize.set(iosGPU?512:mobileGPU?1024:2048,iosGPU?512:mobileGPU?1024:2048);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0002;key.shadow.normalBias=.018;key.shadow.radius=3;const fill=new THREE.DirectionalLight('#c3d8ed',.95);fill.position.set(7,5,-9);world.add(key,key.target,fill,new THREE.HemisphereLight('#bfd4e8','#79634e',.82));
+ const key=new THREE.DirectionalLight('#ffd2a0',3.5);key.position.set(-11,7.2,8);key.castShadow=qualityMode!==1;key.shadow.mapSize.set(iosGPU?512:mobileGPU?1024:2048,iosGPU?512:mobileGPU?1024:2048);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0002;key.shadow.normalBias=.018;key.shadow.radius=3;const fill=new THREE.DirectionalLight('#c3d8ed',.95);fill.position.set(7,5,-9);world.add(key,key.target,fill,new THREE.HemisphereLight('#bfd4e8','#79634e',.82));
  const ball=new THREE.Mesh(new THREE.SphereGeometry(.12,24,16),mat('#aa592d',.86));ball.castShadow=true;g.add(ball);
  const seam=mat('#362a25',.95);for(const rot of [[0,0,0],[Math.PI/2,0,0],[0,Math.PI/2,0]]){const m=new THREE.Mesh(new THREE.TorusGeometry(.119,.004,6,48),seam);m.rotation.set(...rot);ball.add(m)}
  const actor=(role,x,z)=>{const m=makeHuman(x,z,role==='hero'?'#303b45':'#8c5b43',role==='hero');world.add(m);const castRole=role==='hero'?'castHero':'castFriend';acquireDetailedHuman(m,humanAssets.has(castRole)?castRole:role);return m};
@@ -1158,7 +1168,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.26';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.27';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
