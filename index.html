@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
 <meta name="theme-color" content="#10121b"/>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.15 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.16 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -1054,7 +1054,7 @@ function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const t
  const st=story,c=court;if(document.hidden)return;st.time=Math.min(32,st.time+dt);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
  h.position.set(0,0,2);f.position.set(5.8,0,5);f.visible=t>=19.5;storyFace(h,0,-8);storyFace(f,0,2);
  let bp=sv(.36,1.1,1.6),hh=null,fh=null,hs=0,fs=0,caption='';
- if(t<10){const beat=(t*1.6)%1,u=beat<.5?beat*2:(1-beat)*2;const floor=.12,top=1.02;bp.set(-.34,floor+(top-floor)*(1-u*u),1.57);hh=sv(-.34,Math.max(.80,bp.y+.10),1.57);const count=Math.floor(t*1.6);if(beat>=.5&&st.lastBounce!==count){st.lastBounce=count;storySfx('bounce')}}
+ if(t<10){const beat=(t*1.6)%1,u=beat<.5?beat*2:(1-beat)*2;const floor=.12,top=1.02;const rig=h.userData.detailedHuman,shoulder=rig&&rigBone(rig.root,'upperarm_R'),elbow=rig&&rigBone(rig.root,'forearm_R'),wrist=rig&&rigBone(rig.root,'hand_R');let origin=h.position.clone().add(sv(.22,1.35,0).applyAxisAngle(sv(0,1,0),h.rotation.y)),reach=.52;if(shoulder&&elbow&&wrist){h.updateMatrixWorld(true);origin=shoulder.getWorldPosition(sv(0,0,0));reach=origin.distanceTo(elbow.getWorldPosition(sv(0,0,0)))+elbow.getWorldPosition(sv(0,0,0)).distanceTo(wrist.getWorldPosition(sv(0,0,0)))}const forward=sv(0,0,1).applyAxisAngle(sv(0,1,0),h.rotation.y);bp.copy(origin).addScaledVector(forward,reach*.38);const apex=Math.max(.65,origin.y-reach*.48-.10);bp.y=floor+(apex-floor)*(1-u*u);hh=bp.clone().add(sv(0,.10,0));const delta=hh.clone().sub(origin);if(delta.length()>reach*.88)hh.copy(origin).add(delta.setLength(reach*.88));const count=Math.floor(t*1.6);if(beat>=.5&&st.lastBounce!==count){st.lastBounce=count;storySfx('bounce')}}
  else if(t<11.2){const u=storyEase((t-10)/1.2);bp=sv(-.34,1.02,1.57).lerp(sv(0,1.93,1.55),u);hh=bp.clone()}
  else if(t<12.7){bp=storyBallPath(st.heroRelease||sv(0,1.93,1.55),sv(.57,3.12,-7.82),(t-11.2)/1.5,2.45);hh=t<11.55?sv(0,2.05,1.35):null}
  else if(t<15){bp=storyBallPath(sv(.57,3.12,-7.82),sv(1.1,.18,-4.5),(t-12.7)/2.3,.55);if(st.lastBounce!==99){st.lastBounce=99;storySfx('rim')}}
@@ -1119,7 +1119,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.15';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.16';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
