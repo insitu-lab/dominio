@@ -5,10 +5,10 @@
     {
       "role": "castHero",
       "name": "dominio-hero",
-      "bytes": 3115872,
-      "sha256": "385c55d12055c2b72fa45935bb06b132378a44816fdd5064627e64660bef6c87",
-      "triangles": 37392,
-      "morphBytes": 9392160,
+      "bytes": 3013232,
+      "sha256": "9379114a741c60ca50812a9e89855ad66a54664d1de82ad7a5102179fff48331",
+      "triangles": 34340,
+      "morphBytes": 8721816,
       "facialTargets": [
         "browDownLeft",
         "browDownRight",
