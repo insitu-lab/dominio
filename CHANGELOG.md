@@ -33,3 +33,6 @@ Eight hash-verified character/vehicle GLB assets physically mirrored into main. 
 
 ## 1.5.5 — RUA VIVA
 Central sidewalk start, corrected third-person orientation and cinematic framing, staged nearby pedestrians/traffic with initial lane clearance, and terminal asset fallback reporting. 1.5.4 Chromium smoke passed (five character profiles, three vehicle types loaded; no nearby detailed car rendered). Expanded smoke now requires detailed vehicles and walking persistence. 1.5.5 syntax passed; new browser/device validation pending.
+
+## 1.5.6 — RUA VIVA (update reliability)
+Fixed stale hardcoded menu version and distinguished repository releases from published builds. Recheck before same-origin update, timeout and explicit pending/unverified states. Nine release-state cases and inline script parsing passed. Actual Pages publication and iOS behavior pending.
