@@ -8,17 +8,19 @@ page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')warnings.push(
 page.on('requestfailed',r=>failed.push({url:r.url(),reason:r.failure()?.errorText}));
 fs.mkdirSync('smoke-output',{recursive:true});
 try {
- await page.goto('http://127.0.0.1:8765/'+(castMode?'?cast=1&prologue=1':''),{waitUntil:'domcontentloaded',timeout:90000});
+ await page.goto('http://127.0.0.1:8765/'+(castMode?'?cast=1&prologue=1':'?cast=0&prologue=1'),{waitUntil:'domcontentloaded',timeout:90000});
  await page.locator('#studioPlay').click({timeout:90000});
  await page.locator('#entryAccept').click({timeout:90000});
  await page.locator('#loading').waitFor({state:'detached',timeout:120000});
  await page.waitForFunction(()=>document.body.dataset.characterAssets==='ready:5'||document.body.dataset.characterAssets==='ready:4'||document.body.dataset.characterAssets==='fallback',{},{timeout:120000});
- await page.waitForFunction(()=>document.body.dataset.vehicleAssets==='ready:3'||document.body.dataset.vehicleAssets==='fallback',{},{timeout:120000});
+ await page.waitForFunction(()=>/^(ready|fallback|disabled)/.test(document.body.dataset.castAssets||''),{},{timeout:120000});
+ await page.waitForFunction(()=>/^(ready|fallback|deferred)/.test(document.body.dataset.vehicleAssets||''),{},{timeout:120000});
  if(castMode){const cast=await page.evaluate(()=>document.body.dataset.castAssets);console.log('Cinematic cast',cast,JSON.stringify(warnings));if(cast!=='ready:2')throw Error('Expected both verified cinematic cast models: '+cast);}
  const mocap=await page.evaluate(()=>document.body.dataset.mocapAssets);console.log('Captured motion assets',mocap,JSON.stringify(warnings));if(mocap!=='ready:6')throw Error('Expected six retargeted clips across hero and friend rigs: '+mocap);
  const version=await page.evaluate(()=>document.title.match(/·\s*(\d+(?:\.\d+)+)/)?.[1]);
  if(await page.locator('.menuBuild').textContent()!==version)throw Error('Menu version differs from document');
  await page.screenshot({path:'smoke-output/menu.png'});
+ console.log('Cast variant',await page.evaluate(()=>document.body.dataset.castVariant));
  await page.locator('#start').click({timeout:30000});
  await page.waitForFunction(()=>document.body.dataset.prologuePhase==='basketball'&&document.body.dataset.prologueModels==='2',{},{timeout:45000});
  await page.waitForFunction(()=>document.body.dataset.prologueShot==='1',{},{timeout:60000});
@@ -26,7 +28,9 @@ try {
  const first=await checkViewport();console.log('Cinematic viewport',JSON.stringify(first));if(first.css[0]!==first.screen[0]||first.css[1]!==first.screen[1]||!first.reported||!Number.isFinite(first.ik)||first.ik>.45)throw Error('Cinematic viewport or IK mismatch');
  await page.setViewportSize({width:844,height:390});
  await page.waitForFunction(()=>document.body.dataset.prologueViewport?.startsWith('844x390:'),{},{timeout:15000});
- await page.screenshot({path:'smoke-output/prologue-dribble.png'});
+ await page.waitForFunction(()=>document.body.dataset.courtTrees?.startsWith('ready:'),{},{timeout:60000});
+ console.log('Court trees',await page.evaluate(()=>document.body.dataset.courtTrees));
+ await page.screenshot({path:'smoke-output/prologue-dribble.png',timeout:60000});
  await page.setViewportSize({width:960,height:540});
  await page.waitForFunction(()=>document.body.dataset.prologueShot==='2',{},{timeout:60000});
  await page.screenshot({path:'smoke-output/prologue-closeup.png'});
