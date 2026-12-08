@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
 <meta name="theme-color" content="#10121b"/>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.8 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.9 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
 *{box-sizing:border-box}html,body{padding:0;margin:0;width:100%;height:100%;overflow:hidden;background:#121827;color:var(--ink);font-family:'DM Sans',system-ui,Arial,sans-serif;touch-action:none}
-#world{width:100%;height:100%;display:block;outline:none;cursor:grab}#world:active{cursor:grabbing}
+#world{position:fixed;inset:0;width:100%!important;height:100%!important;display:block;outline:none;cursor:grab}#world:active{cursor:grabbing}
 #overlay{position:fixed;inset:0;pointer-events:none;z-index:2}
 .panel{background:var(--pane);border:1px solid var(--line);box-shadow:0 6px 28px rgba(5,8,18,.17);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:15px}
 button,input{font:inherit}button{color:var(--ink);cursor:pointer;border:1px solid rgba(228,232,255,.12);background:rgba(156,173,224,.11);border-radius:10px;padding:10px 13px;font-size:12px;font-weight:700;transition:.12s}button:active{transform:scale(.96)}button:hover{background:rgba(156,173,224,.22)}button:disabled{opacity:.5;cursor:not-allowed}.accent{background:linear-gradient(135deg,#786ef5,#4f68d9);border-color:#9c9bff;font-weight:800}
@@ -898,9 +898,31 @@ function makeCourt(){
 }
 const sv=(x,y,z)=>new THREE.Vector3(x,y,z);
 function storyFace(m,x,z){m.rotation.y=Math.atan2(x-m.position.x,z-m.position.z)}
-function storyBone(h,side,kind){if(!h)return null;let best=null;h.root.traverse(o=>{if(!o.isBone||best)return;const n=o.name.toLowerCase().replace(/[^a-z0-9]/g,'');const sided=side==='r'?(/right|r$|^r/.test(n)):(/left|l$|^l/.test(n));if(!sided)return;if(kind==='upper'&&/upperarm|uparm|armupper|^arm[rl]$/.test(n)&&!/fore|lower/.test(n))best=o;if(kind==='lower'&&/forearm|lowerarm|armlower|loarm/.test(n))best=o});return best}
-function aimStoryBone(b,target){if(!b)return;const child=b.children.find(c=>c.isBone);if(!child)return;const origin=b.getWorldPosition(sv(0,0,0)),tip=child.getWorldPosition(sv(0,0,0)),dir=tip.sub(origin).normalize(),wanted=target.clone().sub(origin).normalize();if(dir.lengthSq()<.5||wanted.lengthSq()<.5)return;const q=new THREE.Quaternion().setFromUnitVectors(dir,wanted),p=b.parent.getWorldQuaternion(new THREE.Quaternion());b.quaternion.premultiply(p.clone().invert().multiply(q).multiply(p));b.updateMatrixWorld(true)}
-function storyPose(m,dt,speed,t,hand=null,both=false){let h=m.userData.detailedHuman;if(!h){acquireDetailedHuman(m,m===court.hero?'hero':'hiker');h=m.userData.detailedHuman}animateHuman(m,dt,speed,t*6);m.updateMatrixWorld(true);if(hand&&h){for(const side of both?['r','l']:['r']){const upper=storyBone(h,side,'upper'),lower=storyBone(h,side,'lower');aimStoryBone(upper,hand);aimStoryBone(lower,hand)}}else if(hand){const rig=m.userData.rig;rig.arms[1].shoulder.rotation.x=-1.05;rig.arms[1].elbow.rotation.x=-.65;if(both){rig.arms[0].shoulder.rotation.x=-1.05;rig.arms[0].elbow.rotation.x=-.65}}}
+// Exact named bones verified in the pinned GLB skeletons. Solve two segments
+// against a bend plane, rather than independently pointing both at the target.
+function storyArm(h,side,target,m){
+ const suffix=side==='r'?'R':'L',upper=h.root.getObjectByName('upperarm_'+suffix),lower=h.root.getObjectByName('forearm_'+suffix),hand=h.root.getObjectByName('hand_'+suffix);
+ if(!upper||!lower||!hand)return null;
+ const a=upper.getWorldPosition(sv(0,0,0)),b=lower.getWorldPosition(sv(0,0,0)),c=hand.getWorldPosition(sv(0,0,0)),l1=a.distanceTo(b),l2=b.distanceTo(c);
+ const d=target.clone().sub(a),len=d.length();if(len<.001||l1<.01||l2<.01)return null;d.divideScalar(len);
+ const reach=clamp(len,Math.abs(l1-l2)+.002,(l1+l2)*.985),goal=a.clone().addScaledVector(d,reach);
+ const pole=sv(side==='r'?-1:1,-.8,.20).applyAxisAngle(sv(0,1,0),m.rotation.y);pole.addScaledVector(d,-pole.dot(d));if(pole.lengthSq()<.001)pole.set(0,0,1).addScaledVector(d,-d.z);pole.normalize();
+ const along=(l1*l1+reach*reach-l2*l2)/(2*reach),height=Math.sqrt(Math.max(0,l1*l1-along*along)),elbow=a.clone().addScaledVector(d,along).addScaledVector(pole,height);
+ const aim=(bone,child,point)=>{const p=bone.getWorldPosition(sv(0,0,0)),from=child.getWorldPosition(sv(0,0,0)).sub(p).normalize(),to=point.clone().sub(p).normalize();if(from.lengthSq()<.5||to.lengthSq()<.5)return;const q=new THREE.Quaternion().setFromUnitVectors(from,to),parent=bone.parent.getWorldQuaternion(new THREE.Quaternion());bone.quaternion.premultiply(parent.clone().invert().multiply(q).multiply(parent));bone.updateMatrixWorld(true)};
+ aim(upper,lower,elbow);aim(lower,hand,goal);return hand.getWorldPosition(sv(0,0,0)).distanceTo(goal);
+}
+function storyPose(m,dt,speed,t,hand=null,both=false){
+ let h=m.userData.detailedHuman;if(!h){acquireDetailedHuman(m,m===court.hero?'hero':'hiker');h=m.userData.detailedHuman}
+ const prev=m.userData.storyPrev;const actual=prev?Math.min(3.4,m.position.distanceTo(prev)/Math.max(.001,dt)):0;m.userData.storyPrev=m.position.clone();
+ // Movement uses actual travel, capped within the existing walk clip's useful range.
+ animateHuman(m,dt,speed>0?actual:0,t*6);m.updateMatrixWorld(true);
+ if(hand&&h){let maxError=0;for(const side of both?['r','l']:['r']){const offset=both?sv(side==='r'?-.09:.09,0,0).applyAxisAngle(sv(0,1,0),m.rotation.y):sv(0,0,0);const e=storyArm(h,side,hand.clone().add(offset),m);if(e!==null)maxError=Math.max(maxError,e)}document.body.dataset.prologueIKError=maxError.toFixed(4)}
+ else if(hand){const rig=m.userData.rig;rig.arms[1].shoulder.rotation.x=-1.05;rig.arms[1].elbow.rotation.x=-.65;}
+ if(h){const head=h.root.getObjectByName('head'),jaw=h.root.getObjectByName('jaw');if(head){const pitch=hand?.y<1.2?.10:0;head.rotateX(pitch);head.updateMatrixWorld(true)}
+ // Only animate the jaw if actual recorded dialogue is playing; no pretend facial capture.
+ const cue=voiceSource&&story?.activeVoice,buf=cue&&voiceBuffer.get(cue.name);
+ if(jaw&&buf&&((m===court.hero)===cue.name.startsWith('protagonista'))){const data=buf.getChannelData(0),at=Math.floor((voiceContext.currentTime-cue.started+cue.offset)*buf.sampleRate);let power=0,count=0;for(let i=Math.max(0,at-192);i<Math.min(data.length,at+192);i+=4){power+=data[i]*data[i];count++}const amount=clamp(Math.sqrt(power/Math.max(1,count))*1.8,0,.24);const axis=sv(1,0,0).applyQuaternion(jaw.getWorldQuaternion(new THREE.Quaternion()).invert());jaw.rotateOnAxis(axis,amount);}}
+}
 function storyBallPath(from,to,u,arc=0){return from.clone().lerp(to,clamp(u,0,1)).add(sv(0,Math.sin(Math.PI*clamp(u,0,1))*arc,0))}
 function storySfx(kind){if(!soundEnabled)return;try{const b=window.dominioAudio;if(kind==='bounce'){b.noise(.075,.07,250);b.tone(85,.045,.09,45)}else if(kind==='rim'){b.tone(510,.04,.17,340);b.noise(.12,.025,2500)}else if(kind==='power'){b.tone(65,.13,.6,28);b.noise(.24,.065,500)}}catch(e){}}
 
@@ -934,7 +956,7 @@ function tickPrologueDialogue(st,t,res){
  if(!cue)return '';
  const [name,at,duration,caption]=cue;const offset=clock-at;
  if(soundEnabled&&!st.spoken.has(name)&&voiceBuffer.has(name)&&voiceContext?.state==='running'&&offset<.45){
- try{stopPrologueVoice();const node=voiceContext.createBufferSource(),gain=voiceContext.createGain();node.buffer=voiceBuffer.get(name);gain.gain.value=.80;node.connect(gain).connect(window.dominioAudio.output);node.onended=()=>{if(voiceSource===node)voiceSource=null;node.disconnect();gain.disconnect()};node.start(0,Math.min(offset,node.buffer.duration-.01));voiceSource=node;st.spoken.add(name);document.body.dataset.prologueVoice=name;}catch(e){}
+ try{stopPrologueVoice();const node=voiceContext.createBufferSource(),gain=voiceContext.createGain();node.buffer=voiceBuffer.get(name);gain.gain.value=.80;node.connect(gain).connect(window.dominioAudio.output);node.onended=()=>{if(voiceSource===node)voiceSource=null;node.disconnect();gain.disconnect()};node.start(0,Math.min(offset,node.buffer.duration-.01));voiceSource=node;st.activeVoice={name,started:voiceContext.currentTime,offset};st.spoken.add(name);document.body.dataset.prologueVoice=name;}catch(e){}
  }
  return caption;
 }
@@ -944,11 +966,19 @@ function endStory(){if(!story)return;stopPrologueVoice();try{localStorage.setIte
 $('storySkip').onclick=endStory;
 function storyPress(){if(!story?.full||story.time<32||story.resolve>0)return;story.press=Math.min(8,story.press+1);$('storyMeter').firstElementChild.style.width=(story.press/8*100)+'%';if(story.press===8){story.resolve=.001;storySfx('power');$('storyAction').hidden=true;$('storyScene').classList.remove('qte')}}
 $('storyAction').addEventListener('click',storyPress);
+// Reconcile canvas CSS size and logical viewport every cinematic frame, including iOS rotation.
+let courtViewportW=0,courtViewportH=0;
+function renderCourtFrame(world){
+ const canvas=renderer.domElement,w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+ if(w!==courtViewportW||h!==courtViewportH){courtViewportW=w;courtViewportH=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();resizeRadiance()}
+ renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);renderer.clear(true,true,true);renderer.render(world,camera);
+ const size=renderer.getDrawingBufferSize(new THREE.Vector2());document.body.dataset.prologueViewport=w+'x'+h+':'+size.x+'x'+size.y;
+}
 function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const target=player.pos.clone();target.y+=1.45;camera.position.set(target.x+.62,target.y+1,target.z+5.2);camera.lookAt(target);$('storyFade').style.opacity=String(1-clamp(story.time/.6,0,1));applyWorldLight(solarState(gameTime),false);renderRadiance();if(story.time>=1.2)endStory();return}
  const st=story,c=court;st.time=Math.min(32,st.time+dt);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
  h.position.set(0,0,2);f.position.set(5.8,0,5);f.visible=t>=19.5;storyFace(h,0,-8);storyFace(f,0,2);
  let bp=sv(.36,1.1,1.6),hh=null,fh=null,hs=0,fs=0,caption='';
- if(t<10){const beat=(t*1.85)%1;bp.set(.38,.19+.97*Math.abs(Math.cos(beat*Math.PI)),1.5);hh=sv(.38,1.0,1.5);const count=Math.floor(t*1.85);if(beat>.46&&beat<.65&&st.lastBounce!==count){st.lastBounce=count;storySfx('bounce')}}
+ if(t<10){const beat=(t*1.85)%1;bp.set(.38,.19+.97*Math.abs(Math.cos(beat*Math.PI)),1.5);hh=sv(.38,Math.max(.70,bp.y+.12),1.5);const count=Math.floor(t*1.85);if(beat>.46&&beat<.65&&st.lastBounce!==count){st.lastBounce=count;storySfx('bounce')}}
  else if(t<11.2){bp=sv(.18,1.15+(t-10)*.65,1.55);hh=bp.clone()}
  else if(t<12.7){bp=storyBallPath(sv(.18,1.93,1.55),sv(.57,3.12,-7.82),(t-11.2)/1.5,2.45);hh=sv(.18,2.05,.95)}
  else if(t<15){bp=storyBallPath(sv(.57,3.12,-7.82),sv(1.1,.18,-4.5),(t-12.7)/2.3,.55);if(st.lastBounce!==99){st.lastBounce=99;storySfx('rim')}}
@@ -957,13 +987,13 @@ function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const t
  else if(t<24){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(h,2.8,-.25);storyFace(f,1.1,-4.1);bp=storyBallPath(sv(1.35,1.12,-3.8),sv(2.8,1.3,-.6),t-23,.4);hh=sv(2.2,1.3,-2.8);fh=bp.clone()}
  else if(t<26){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(f,0,-8);bp=t<24.6?sv(2.8,1.4+(t-24)*.7,-.65):storyBallPath(sv(2.8,1.85,-.65),sv(0,3.08,-7.94),(t-24.6)/1.4,2.2);fh=t<24.6?bp.clone():sv(2.5,2.05,-1);storyFace(h,0,-8)}
  else if(t<28){h.position.set(1.1,0,-4.1);f.position.set(2.8,0,-.25);storyFace(h,2.8,-.25);storyFace(f,1.1,-4.1);bp=storyBallPath(sv(0,3.08,-7.94),sv(0,.18,-7.1),(t-26)/2,.02);caption=t<27.5?'AMIGO — De primeira. Viu?':'VOCÊ — Para com isso.'}
- else {const u=clamp((t-28)/4,0,1);h.position.set(1.1+5.7*u,0,-4.1+8.1*u);f.position.set(2.8+4.7*u,0,-.25+4.25*u);hs=t<32?3.6:0;fs=t<32?2.5:0;storyFace(h,f.position.x,f.position.z);storyFace(f,h.position.x,h.position.z);bp=sv(0,.18,-7.1);if(t>=31.5){hh=sv(f.position.x-.2,1.4,f.position.z);caption=res>0?(res<2?'AMIGO — Ei! O que foi isso?!':'VOCÊ — Como... eu fiz isso?'):'AMIGO — Calma, cara!';if(res>0){c.bar.rotation.z=-.27*Math.min(1,res*2);c.bar.position.x=7.78+.18*Math.min(1,res*2);if(res>1.2){f.position.x-=Math.min(.9,(res-1.2)*.65);hh=null}}}}
+ else {const u=clamp((t-28)/4,0,1);h.position.set(1.1+5.45*u,0,-4.1+8.1*u);f.position.set(2.8+4.7*u,0,-.25+4.25*u);hs=t<32?3.6:0;fs=t<32?2.5:0;storyFace(h,f.position.x,f.position.z);if(u<.8)storyFace(f,7.5,4.1);else storyFace(f,h.position.x,h.position.z);bp=sv(0,.18,-7.1);if(t>=31.5){hh=sv(f.position.x-.28,1.22,f.position.z+.12);caption=res>0?(res<2?'AMIGO — Ei! O que foi isso?!':'VOCÊ — Como... eu fiz isso?'):'AMIGO — Calma, cara!';if(res>0){c.bar.rotation.z=-.27*Math.min(1,res*2);c.bar.position.x=7.78+.18*Math.min(1,res*2);if(res>1.2){f.position.z+=Math.min(1.4,(res-1.2)*.85);h.position.x-=Math.min(.35,(res-1.2)*.4);storyFace(h,7.78,4);storyFace(f,h.position.x,h.position.z);hh=null}}}}
  storyPose(h,dt,hs,t,hh,t>11&&t<12.1);if(f.visible)storyPose(f,dt,fs,t,fh,t>24&&t<25.5);
  ball.position.copy(bp);ball.rotation.set(t*3.6,t*.8,t*1.2);
  const focus=sv(h.position.x,1.4,h.position.z),cam=sv(0,2,5);
  if(t<4){cam.set(-5.8+1.2*t,2.25,5.8-.5*t);focus.set(0,1.05,1.4)}
- else if(t<8){cam.set(1.65,.57,2.7);focus.set(.22,.70,1.48)}
- else if(t<11){cam.set(.85,1.76,.52);focus.set(0,1.63,2)}
+ else if(t<8){cam.set(2.05,1.0,3.15);focus.set(.22,1.0,1.7)}
+ else if(t<11){cam.set(.85,1.66,.15);focus.set(0,1.48,2)}
  else if(t<15){cam.set(3.6,2.3,4.4);focus.copy(bp).lerp(sv(0,1.5,1.6),.25)}
  else if(t<19.5){cam.copy(h.position).add(sv(-2.2,1.9,2.8));focus.y=1.2}
  else if(t<24){cam.set(-1.9,1.8,-.8);focus.copy(h.position).lerp(f.position,.47);focus.y=1.4}
@@ -974,7 +1004,7 @@ function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const t
  if(st.shot!==shot){st.shot=shot;document.body.dataset.prologueShot=String(shot)}
  $('storyCaption').textContent=tickPrologueDialogue(st,t,res);$('storyFade').style.opacity=String(Math.max(0,1-t/1.8,res>6.05?clamp((res-6.05)/1,0,1):0));
  if(t>=32&&res===0){$('storyAction').hidden=false;$('storyScene').classList.add('qte');$('storyMeter').firstElementChild.style.width=(st.press/8*100)+'%'}
- document.body.dataset.prologuePhase=res>0?'reveal':t>=32?'interaction':t>=19.5?'friend':'basketball';document.body.dataset.prologueModels=String(Number(!!h.userData.detailedHuman)+Number(!!f.userData.detailedHuman));camera.position.copy(cam);camera.lookAt(focus);renderer.toneMappingExposure=1.08;renderer.setRenderTarget(null);renderer.render(c.world,camera);if(res>7.1)endStory();
+ document.body.dataset.prologuePhase=res>0?'reveal':t>=32?'interaction':t>=19.5?'friend':'basketball';document.body.dataset.prologueModels=String(Number(!!h.userData.detailedHuman)+Number(!!f.userData.detailedHuman));document.body.dataset.prologueSeparation=h.position.distanceTo(f.position).toFixed(3);camera.position.copy(cam);camera.lookAt(focus);renderer.toneMappingExposure=1.08;renderCourtFrame(c.world);if(res>7.1)endStory();
 }
 const moneyFmt=n=>'R$ '+Math.round(n).toLocaleString('pt-BR'),propertyKey=l=>l.x.toFixed(1)+','+l.z.toFixed(1);
 const missions=[{id:'explore',title:'Conheça a cidade',detail:'Visite seis lugares diferentes.',goal:6,reward:120000,progress:()=>visited.size},{id:'drive',title:'Rei das avenidas',detail:'Dirija 500 metros pelas ruas.',goal:500,reward:180000,progress:()=>driven},{id:'empire',title:'Império urbano',detail:'Compre três propriedades.',goal:3,reward:250000,progress:()=>owned.size},{id:'guardian',title:'Guardião de Nova Aurora',detail:'Derrote cinco criaturas.',goal:5,reward:300000,progress:()=>killCount},{id:'citizen',title:'Uma cidade melhor',detail:'Alcance 30 pontos de reputação.',goal:30,reward:200000,progress:()=>reputation}];
@@ -1009,7 +1039,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.8';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.9';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
