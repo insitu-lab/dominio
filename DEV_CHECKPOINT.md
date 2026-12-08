@@ -42,3 +42,10 @@ Current source blob: 6a422e1ad768d412515c45e38a44d8732813f5b0; game commit 02c70
 
 ## Direção principal — feedback do jogador
 O objetivo é oferecer ao público mobile uma experiência original de mundo aberto urbano com a ambição visual, densidade, imersão e liberdade de GTA VI. O jogador considera o estado atual do gameplay muito abaixo do aceitável, apesar de aprovar os menus da 1.4.7. A prioridade passa a ser uma reconstrução qualitativa do mundo, personagens, veículos, animações, direção artística, som e simulação, não retoques superficiais ou novas versões de menu. GTA VI é referência de qualidade e escala de ambição, não autorização para copiar seus assets ou conteúdo. Não alegar paridade AAA sem medições e testes. Preservar versão jogável e progresso; testar mudanças em incrementos reversíveis.
+
+## 1.5.0 — DISTRITO (2026-12-07)
+Current index blob: 0bd7b8b3e95e34cd1c9ce859310cea7e2eff73d1; game commit 0fe0368d7b26dd5603a4ba666394de6308204560; first district commit e516a2eec1515b577c97adaef25db2bbdbfbf7f1.
+- Central district pilot: physical building-mounted signs with four original storefront palettes, glazing detail, door pulls, curb details, drainage grates, sidewalk joints, tactile corner surfaces and asphalt patches. Batched detail groups reuse current renderer and local materials.
+- Corrected intersection lane markings and zebra crossings; normal NPC routes and spawn positions now use sidewalk offsets and intersection approaches. Secondary building footprints narrowed without moving property coordinates, preserving property keys.
+- Verified both inline scripts parse; 1440 geometric clearance checks on secondary building footprints versus sidewalk centerlines; minimum clearance 1.05 world units before decorative facade extensions. No real browser rendering, device FPS, traffic behavior or gameplay validation performed. Existing save format and menu appearance intentionally unchanged.
+- Next: capture actual on-device street-level visuals and validate paths/traffic, then introduce high-quality licensed or original GLB characters/vehicle/environment assets; do not treat geometric detail as AAA realism.
