@@ -24,3 +24,6 @@ Added a version-pinned CC0 GLB character loader, animated model pooling and a pr
 
 ## 1.5.2 — MOBILIDADE
 Added external vehicle GLB integration, wheel animation, nearby pooling, character idle variation, guarded GLB transport and an asset validation/mirroring utility. Syntax and provider metadata checked; downloads and in-game appearance not yet verified. Intro sound refinement remains a separate planned item.
+
+## 1.5.3 — FLUXO
+Directional traffic lanes, braking, headway, signal phase logic, curved intersection trajectories, distance-based gait and smoother animation blending. Added read-only GitHub Actions asset validation workflow. Syntax and isolated lane/signal checks passed; model downloads and browser gameplay not confirmed.
