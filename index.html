@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="DOMÍNIO"/>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{document.documentElement.dataset.pwa='registered';r.update().catch(()=>{})}).catch(e=>{document.documentElement.dataset.pwa='failed';console.warn('PWA registration',e)}))}</script>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.25 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.26 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -658,10 +658,10 @@ async function loadCinematicCast(loader){
  document.body.dataset.castAssets='loading';
  let specs=[['castHero','dominio-hero',8518772,'567344a0f9ab44cc737d41469601a952065f408fe37d9a3eb97f1fc887bf9e85'],['castFriend','dominio-friend',7379080,'5d6cd31531be6ed0b18426b6f3e0c99ca359b6ec24717e1eee4f01e5fec42341']];
  let folder='./assets/characters/cast/',variant='medium';const explicit=new URLSearchParams(location.search).get('cast');
- if(mobileGPU&&explicit!=='full'){try{
-  const response=await fetch(folder+'mobile/manifest.json',{cache:'no-store'});if(!response.ok)throw Error('Mobile cast unavailable');
+ if(explicit!=='full'){try{
+  let selected='urban';let response=await fetch(folder+selected+'/manifest.json',{cache:'no-store'});if(!response.ok){selected='mobile';response=await fetch(folder+selected+'/manifest.json',{cache:'no-store'});}if(!response.ok)throw Error('Mobile cast unavailable');
   const manifest=await response.json();if(manifest.version!==1||manifest.models?.length!==2)throw Error('Invalid mobile manifest');
-  specs=['castHero','castFriend'].map((role,i)=>{const name=i?'dominio-friend':'dominio-hero',v=manifest.models.find(m=>m.role===role&&m.name===name);if(!v||!Number.isInteger(v.bytes)||v.bytes<=0||v.bytes>6000000||!Number.isInteger(v.triangles)||v.triangles>50000||v.triangles<=0||!Number.isFinite(v.morphBytes)||v.morphBytes>48000000||!/^[a-f0-9]{64}$/.test(v.sha256))throw Error('Mobile asset budget');return [role,name,v.bytes,v.sha256]});folder+='mobile/';variant='mobile';
+  specs=['castHero','castFriend'].map((role,i)=>{const name=i?'dominio-friend':'dominio-hero',v=manifest.models.find(m=>m.role===role&&m.name===name);if(!v||!Number.isInteger(v.bytes)||v.bytes<=0||v.bytes>6000000||!Number.isInteger(v.triangles)||v.triangles>50000||v.triangles<=0||!Number.isFinite(v.morphBytes)||v.morphBytes>48000000||!/^[a-f0-9]{64}$/.test(v.sha256))throw Error('Mobile asset budget');return [role,name,v.bytes,v.sha256]});folder+=selected+'/';variant=selected;
  }catch(e){if(iosGPU&&explicit!=='1'){document.body.dataset.castAssets='disabled';document.body.dataset.castVariant='legacy';return}console.warn('Mobile cast fallback',e);}}
  document.body.dataset.castVariant=variant;
  let count=0;for(const [role,name,size,hash] of specs){try{
@@ -976,7 +976,7 @@ function makeCourt(){
  leafGroups.forEach((shapes,i)=>{const leaves=instanceModels(shapes,leafGeo,greens[i],treeFallback);if(leaves)leaves.castShadow=qualityMode!==1;});
  const benchWood=applyPBR(mat('#846449',.85),'wood',.42);
  for(const x of [-9.7,9.7]){for(let j=0;j<4;j++)cube(2.7,.075,.13,benchWood,x,.53,2.45+j*.15,g);for(let j=0;j<3;j++)cube(2.7,.13,.075,benchWood,x,.83+j*.15,2.82,g);for(const dx of [-1,1]){cube(.10,.52,.48,metal,x+dx,.26,2.7,g);cube(.08,.68,.08,metal,x+dx,.84,2.82,g)}}
- const key=new THREE.DirectionalLight('#ffd3a0',3.3);key.position.set(-12,8,7);key.castShadow=qualityMode!==1;key.shadow.mapSize.set(iosGPU?512:mobileGPU?1024:2048,iosGPU?512:mobileGPU?1024:2048);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0002;key.shadow.normalBias=.018;key.shadow.radius=3;const fill=new THREE.DirectionalLight('#b6d4ff',.65);fill.position.set(7,5,-9);world.add(key,key.target,fill,new THREE.HemisphereLight('#bfd4e8','#79634e',.72));
+ const key=new THREE.DirectionalLight('#ffd3a0',3.3);key.position.set(-12,8,7);key.castShadow=qualityMode!==1;key.shadow.mapSize.set(iosGPU?512:mobileGPU?1024:2048,iosGPU?512:mobileGPU?1024:2048);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0002;key.shadow.normalBias=.018;key.shadow.radius=3;const fill=new THREE.DirectionalLight('#c3d8ed',.95);fill.position.set(7,5,-9);world.add(key,key.target,fill,new THREE.HemisphereLight('#bfd4e8','#79634e',.82));
  const ball=new THREE.Mesh(new THREE.SphereGeometry(.12,24,16),mat('#aa592d',.86));ball.castShadow=true;g.add(ball);
  const seam=mat('#362a25',.95);for(const rot of [[0,0,0],[Math.PI/2,0,0],[0,Math.PI/2,0]]){const m=new THREE.Mesh(new THREE.TorusGeometry(.119,.004,6,48),seam);m.rotation.set(...rot);ball.add(m)}
  const actor=(role,x,z)=>{const m=makeHuman(x,z,role==='hero'?'#303b45':'#8c5b43',role==='hero');world.add(m);const castRole=role==='hero'?'castHero':'castFriend';acquireDetailedHuman(m,humanAssets.has(castRole)?castRole:role);return m};
@@ -1020,8 +1020,8 @@ function performStoryFace(h,m,dt,t,hand){
  }
  h.faceVoice=(h.faceVoice||0)+(voice-(h.faceVoice||0))*Math.min(1,dt*16);
  const values={jawOpen:h.faceVoice, browDownLeft:anger?.65:focus?.18:0,browDownRight:anger?.65:focus?.18:0,browInnerUp:surprise?.7:0,eyeWideLeft:surprise?.55:0,eyeWideRight:surprise?.55:0,mouthPress:anger?.65:0,mouthSmile:!isHero&&t>=26&&t<28?.4:0,mouthPressLeft:anger?.65:0,mouthPressRight:anger?.65:0,mouthSmileLeft:!isHero&&t>=26&&t<28?.45:0,mouthSmileRight:!isHero&&t>=26&&t<28?.35:0};
- const blinkPhase=(t+(isHero?0:1.27))%4.1,blink=blinkPhase>.0&&blinkPhase<.16?Math.sin(blinkPhase/.16*Math.PI):0;values.eyeBlinkLeft=values.eyeBlinkRight=blink;
- let morphCount=0,jawMorph=false;for(const mesh of h.morphs){for(const [name,index] of Object.entries(mesh.morphTargetDictionary)){const k=Object.keys(values).find(x=>name.toLowerCase().endsWith(x.toLowerCase()));if(!k)continue;morphCount++;if(k==='jawOpen')jawMorph=true;const old=mesh.morphTargetInfluences[index]||0;mesh.morphTargetInfluences[index]=old+(values[k]-old)*Math.min(1,dt*14)}}
+ const blinkPhase=(t+(isHero?.67:1.27)+.32*Math.sin(t*.39))%4.1,blink=blinkPhase>0&&blinkPhase<.19?Math.sin(blinkPhase/.19*Math.PI):0;values.eyeBlinkLeft=values.eyeBlinkRight=blink;values.cheekSquintLeft=values.cheekSquintRight=anger?.24:focus?.08:0;values.mouthFunnel=h.faceVoice*.18;values.jawOpen=Math.max(h.faceVoice,focus?.025+.014*Math.sin(t*3.8):0);
+ let morphCount=0,jawMorph=false;for(const mesh of h.morphs){for(const [name,index] of Object.entries(mesh.morphTargetDictionary)){const k=Object.keys(values).find(x=>name.toLowerCase().endsWith(x.toLowerCase()));if(!k)continue;morphCount++;if(k==='jawOpen')jawMorph=true;const old=mesh.morphTargetInfluences[index]||0;mesh.morphTargetInfluences[index]=old+(values[k]-old)*(1-Math.exp(-dt*(k.startsWith('eyeBlink')?34:12)))}}
  document.body.dataset[isHero?'heroFaceTargets':'friendFaceTargets']=String(morphCount);
  // Existing CC0 actors have eye and jaw joints, but no expression morphs.
  if(head&&h.faceRest.has('head')){head.quaternion.copy(h.faceRest.get('head'));const dir=gaze.clone().sub(head.getWorldPosition(sv(0,0,0))).applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion()).invert());const yaw=clamp(Math.atan2(dir.x,Math.max(.15,dir.z)),-.38,.38),pitch=clamp(-Math.atan2(dir.y,Math.hypot(dir.x,dir.z)),-.23,.30);head.rotateY(yaw*.55);head.rotateX(pitch*.65);head.updateMatrixWorld(true)}
@@ -1090,7 +1090,7 @@ function renderCourtFrame(world){
  const size=renderer.getDrawingBufferSize(new THREE.Vector2());document.body.dataset.prologueViewport=w+'x'+h+':'+size.x+'x'+size.y;
 }
 function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const target=player.pos.clone();target.y+=1.45;camera.position.set(target.x+.62,target.y+1,target.z+5.2);camera.lookAt(target);$('storyFade').style.opacity=String(1-clamp(story.time/.6,0,1));applyWorldLight(solarState(gameTime),false);renderRadiance();if(story.time>=1.2)endStory();return}
- const st=story,c=court;if(document.hidden)return;if(mobileGPU){st.budgetTime=(st.budgetTime||0)+dt;st.budgetFrames=(st.budgetFrames||0)+1;if(st.budgetTime>=1.5){const fps=st.budgetFrames/st.budgetTime,old=renderer.getPixelRatio(),cap=iosGPU?1:1.25,next=clamp(old+(fps<24?-.12:fps>30?.04:0),.65,cap);if(Math.abs(next-old)>.025)renderer.setPixelRatio(next);document.body.dataset.prologueBudget=JSON.stringify({fps:Math.round(fps),ratio:next});st.budgetTime=0;st.budgetFrames=0;}}st.time=Math.min(32,st.time+dt);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
+ const st=story,c=court;if(document.hidden)return;if(mobileGPU){const budgetNow=performance.now();st.budgetTime=(st.budgetTime||0)+Math.min(1,(budgetNow-(st.budgetLast||budgetNow))/1000);st.budgetLast=budgetNow;st.budgetFrames=(st.budgetFrames||0)+1;if(st.budgetTime>=1.5){const fps=st.budgetFrames/st.budgetTime,old=renderer.getPixelRatio(),cap=iosGPU?1:1.25,next=clamp(old+(fps<24?-.12:fps>30?.04:0),.65,cap);if(Math.abs(next-old)>.025)renderer.setPixelRatio(next);document.body.dataset.prologueBudget=JSON.stringify({fps:Math.round(fps),ratio:next});st.budgetTime=0;st.budgetFrames=0;}}st.time=Math.min(32,st.time+dt);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
  h.position.set(0,0,2);f.position.set(5.8,0,5);f.visible=t>=19.5;storyFace(h,0,-8);storyFace(f,0,2);
  let bp=sv(.36,1.1,1.6),hh=null,fh=null,hs=0,fs=0,caption='';
  if(t<10){const beat=(t*1.6)%1,u=beat<.5?beat*2:(1-beat)*2;const floor=.12,top=1.02;const rig=h.userData.detailedHuman,shoulder=rig&&rigBone(rig.root,'upperarm_R'),elbow=rig&&rigBone(rig.root,'forearm_R'),wrist=rig&&rigBone(rig.root,'hand_R');let origin=h.position.clone().add(sv(.22,1.35,0).applyAxisAngle(sv(0,1,0),h.rotation.y)),reach=.52;if(shoulder&&elbow&&wrist){h.updateMatrixWorld(true);origin=shoulder.getWorldPosition(sv(0,0,0));reach=origin.distanceTo(elbow.getWorldPosition(sv(0,0,0)))+elbow.getWorldPosition(sv(0,0,0)).distanceTo(wrist.getWorldPosition(sv(0,0,0)))}const forward=sv(0,0,1).applyAxisAngle(sv(0,1,0),h.rotation.y);bp.copy(origin).addScaledVector(forward,reach*.38);const apex=Math.max(.65,origin.y-reach*.48-.10);bp.y=floor+(apex-floor)*(1-u*u);hh=bp.clone().add(sv(0,.10,0));const delta=hh.clone().sub(origin);if(delta.length()>reach*.88)hh.copy(origin).add(delta.setLength(reach*.88));const count=Math.floor(t*1.6);if(beat>=.5&&st.lastBounce!==count){st.lastBounce=count;storySfx('bounce')}}
@@ -1158,7 +1158,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.25';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.26';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
