@@ -3,11 +3,17 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', 'tools/browser-smoke.mjs', 'tools/mocap-retarget.mjs', 'assets/audio/prologue/**', 'assets/mocap/**', '.github/workflows/browser-smoke.yml']
+    paths: ['index.html', 'tools/browser-smoke.mjs', 'tools/mocap-retarget.mjs', 'assets/audio/prologue/**', 'assets/mocap/**', 'assets/characters/cast/*.glb', '.github/workflows/browser-smoke.yml']
 permissions:
   contents: read
 jobs:
   browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        cast: ['0', '1']
+    env:
+      CAST_MODE: ${{ matrix.cast }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -44,6 +50,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gameplay-smoke
+          name: gameplay-smoke-cast-${{ matrix.cast }}
           path: smoke-output/
           if-no-files-found: warn
