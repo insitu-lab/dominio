@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="DOMÍNIO"/>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{document.documentElement.dataset.pwa='registered';r.update().catch(()=>{})}).catch(e=>{document.documentElement.dataset.pwa='failed';console.warn('PWA registration',e)}))}</script>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.34 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.35 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -965,21 +965,41 @@ function makeCourt(){
  const meshPanel=(w,x,z,rot)=>{const geo=new THREE.PlaneGeometry(w,2.87),uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/.16,uv.getY(i)*2.87/.16);const p=new THREE.Mesh(geo,fenceMat);p.rotation.y=rot;p.position.set(x,1.615,z);p.receiveShadow=true;p.castShadow=!mobileGPU&&qualityMode!==1;fence.add(p)};
  meshPanel(22,-8,0,Math.PI/2);meshPanel(22,8,0,Math.PI/2);meshPanel(16,0,-11,0);
  const bar=cube(.11,1.9,.11,metal,7.78,.95,4.0,g);
- // Four-sided neighborhood, built in batches to limit mobile draw calls.
- const facadeMats=[registerAvenueMaterial(mat('#49697a',.91),'concrete','#53778b',.52),registerAvenueMaterial(mat('#b1a18a',.92),'concrete','#c2af94',.55),avenueBrick,registerAvenueMaterial(mat('#92948c',.9),'concrete','#b1b2a8',.45)];
+ // Individually authored street frontage: narrow lots, recessed entrances,
+ // balconies, shutters and exposed masonry. Batch repeated construction details.
+ const facadeMats=[registerAvenueMaterial(mat('#456579',.94),'concrete','#53778b',.52),registerAvenueMaterial(mat('#b1a18a',.92),'concrete','#c2af94',.55),avenueBrick,registerAvenueMaterial(mat('#92948c',.9),'concrete','#b1b2a8',.45)];
  const trim=applyPBR(mat('#bcb4a6',.91),'concrete',.28),glass=mat('#18262e',.43,.08),dark=mat('#262b2c',.78),sill=applyPBR(mat('#777870',.92),'concrete',.38),roof=applyPBR(mat('#50463b',.94),'concrete',.4),walk=registerAvenueMaterial(mat('#9b9890',.9),'concrete','#c0b9ad',.45);
- const batches=new Map();const add=(m,x,y,z,w,h,d)=>{if(!batches.has(m))batches.set(m,[]);batches.get(m).push([x,y,z,w,h,d])};
+ const shutter=mat('#697a78',.83,.18),door=mat('#614f40',.9),concrete=facadeMats[1],awning=mat('#58675f',.88);
+ const batches=new Map(),add=(m,x,y,z,w,h,d)=>{if(!batches.has(m))batches.set(m,[]);batches.get(m).push([x,y,z,w,h,d])};
  for(const side of [-1,1]){cube(5,.18,37,walk,side*12,.02,0,g);cube(24,.18,4,walk,0,.02,side*14,g)}
- for(let side=0;side<4;side++){const horizontal=side<2,sign=side%2?1:-1;
- for(let i=0;i<5;i++){const along=-24+i*12,h=6.5+((i+side)%3)*2.65,w=11.7,d=7.8,outer=sign*(horizontal?19:21),front=outer-sign*d/2;
- const x=horizontal?along:outer,z=horizontal?outer:along,m=facadeMats[(i+side)%4];
- add(m,x,h/2,z,horizontal?w:d,h,horizontal?d:w);
- add(trim,x,h+.13,z,horizontal?w+.35:d+.35,.26,horizontal?d+.35:w+.35);add(roof,x,h+.32,z,horizontal?w+.50:d+.50,.14,horizontal?d+.50:w+.50);
- for(let y=2.2;y<h-1;y+=2.8){for(let j=-1;j<=1;j++){const u=along+j*3.1,wx=horizontal?u:front-sign*.07,wz=horizontal?front-sign*.07:u;add(trim,wx,y,wz,horizontal?1.65:.13,1.88,horizontal?.13:1.65);add(glass,horizontal?wx:wx-sign*.09,y,horizontal?wz-sign*.09:wz,horizontal?1.42:.12,1.59,horizontal?.12:1.42);add(sill,horizontal?wx:wx-sign*.17,y-.94,horizontal?wz-sign*.17:wz,horizontal?1.82:.37,.13,horizontal?.37:1.82);add(sill,horizontal?wx:wx-sign*.15,y+.94,horizontal?wz-sign*.15:wz,horizontal?1.78:.27,.10,horizontal?.27:1.78);for(let v=-2;v<=2;v++){const off=v*.24;add(dark,horizontal?wx+off:wx-sign*.18,y,horizontal?wz-sign*.18:wz+off,horizontal?.032:.07,1.63,horizontal?.07:.032)}add(dark,horizontal?wx:wx-sign*.18,y+.12,horizontal?wz-sign*.18:wz,horizontal?1.42:.07,.035,horizontal?.07:1.42)}
- const xx=horizontal?along:front-sign*.19,zz=horizontal?front-sign*.19:along;add(trim,xx,y-1.05,zz,horizontal?w:.42,.14,horizontal?.42:w);}
- add(dark,horizontal?along:front-sign*.12,1.18,horizontal?front-sign*.12:along,horizontal?3.2:.18,2.4,horizontal?.18:3.2);
- }}
- for(const [m,shapes] of batches){if(facadeMats.includes(m)){for(const [x,y,z,w,h,d] of shapes){const facade=new THREE.Mesh(tiledBox(w,h,d).clone(),m);facade.position.set(x,y,z);facade.scale.set(w,h,d);facade.castShadow=qualityMode!==1;facade.receiveShadow=true;g.add(facade)}}else instancedBoxes(shapes,m,g);}
+ const blocks=[{w:5.6,n:2,m:0},{w:7.4,n:3,m:1},{w:5.2,n:2,m:2},{w:8.1,n:2,m:3},{w:6.4,n:3,m:0},{w:5.7,n:1,m:1},{w:7.2,n:2,m:2}];
+ for(let side=0;side<4;side++){const horizontal=side<2,sign=side%2?1:-1,front=sign*(horizontal?14.8:16.4);let u=-23;
+ const box=(m,x,y,z,w,h,d)=>add(m,horizontal?x:front+sign*z,y,horizontal?front+sign*z:x,horizontal?w:d,h,horizontal?d:w);
+ for(let i=0;i<blocks.length;i++){const spec=blocks[(i+side*2)%blocks.length],w=spec.w,h=spec.n*2.85,mid=u+w/2,depth=5.8+(i%3)*.7,m=facadeMats[spec.m];u+=w+.36;
+ // Real openings made of separate wall panels, never a window painted onto a solid box.
+ box(m,mid,h/2,depth/2+.27,w,h,depth-.54);
+ for(let floor=0;floor<spec.n;floor++){
+ const bottom=floor*2.85,top=bottom+2.85;
+ box(m,mid,bottom+.28,0,w,.56,.54);box(m,mid,top-.36,0,w,.72,.54);
+ const count=floor===0?2:Math.max(2,Math.round(w/2.5)),pitch=w/count;
+ for(let j=0;j<count;j++){const x=mid-w/2+(j+.5)*pitch,opening=Math.min(1.52,pitch-.55),low=bottom+.56,high=top-.72,cy=(low+high)/2;
+ box(m,x-pitch/2+(pitch-opening)/4,cy,0,(pitch-opening)/2,high-low,.54);
+ box(m,x+pitch/2-(pitch-opening)/4,cy,0,(pitch-opening)/2,high-low,.54);
+ box(dark,x,cy,.25,opening,high-low,.09);
+ if(floor===0&&j===0){box(door,x,bottom+1.25,-.03,opening-.10,2.05,.09);box(trim,x,bottom+.16,-.25,opening+.32,.14,.58);box(dark,x+opening*.32,bottom+1.22,-.10,.04,.12,.06);}
+ else{box(glass,x,cy,.16,opening-.12,high-low-.1,.05);box(trim,x,cy,.08,.065,high-low,.12);box(trim,x,cy,.08,opening,.065,.12);box(sill,x,low-.04,-.20,opening+.30,.12,.44);
+ if((i+j+floor)%3===0){for(let k=-4;k<=4;k++)box(shutter,x,cy+k*.14,-.04,opening-.05,.07,.11);}
+ else{for(let k=-2;k<=2;k++)box(dark,x+k*opening/5,cy,-.19,.025,high-low,.04);box(dark,x,cy,-.19,opening,.025,.04);}
+ if(floor>0&&(i+floor)%4===0){box(concrete,x,low-.15,-.55,opening+.8,.16,1.18);for(let k=-3;k<=3;k++)box(dark,x+k*(opening+.65)/7,low+.35,-1.08,.035,.88,.04);box(dark,x,low+.79,-1.08,opening+.8,.045,.06);}
+ }
+ }
+ }
+ box(trim,mid,h+.10,-.06,w+.18,.20,.82);box(roof,mid,h+.28,depth/2,w+.28,.16,depth+.70);
+ if(i%3===1){box(awning,mid,2.48,-.68,w-.4,.15,1.30);box(dark,mid,2.32,-1.28,w-.35,.17,.08);}
+ if(i%3===2){box(roof,mid+w*.25,h+.53,depth*.45,.55,.48,.60);}
+ }
+ }
+ for(const [m,shapes] of batches){if(facadeMats.includes(m)){for(const [x,y,z,w,h,d] of shapes){const ob=new THREE.Mesh(tiledBox(w,h,d).clone(),m);ob.position.set(x,y,z);ob.scale.set(w,h,d);ob.castShadow=qualityMode!==1;ob.receiveShadow=true;g.add(ob)}}else instancedBoxes(shapes,m,g);}
  // Reference court has weathered boundary walls, painted logos, curb and cracks.
  const wallMat=registerAvenueMaterial(mat('#817d72',.98),'concrete','#9c9687',.5);
  cube(16,.84,.24,wallMat,0,.42,-12.35,g);cube(16,.09,.36,trim,0,.885,-12.35,g);
@@ -1302,7 +1322,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.34';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.35';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
