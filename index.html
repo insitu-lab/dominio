@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="DOMÍNIO"/>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{document.documentElement.dataset.pwa='registered';r.update().catch(()=>{})}).catch(e=>{document.documentElement.dataset.pwa='failed';console.warn('PWA registration',e)}))}</script>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.37 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.38 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -684,6 +684,15 @@ async function loadCinematicCast(loader){
     const fit=mod.fitReferenceHoodie(THREE,asset,donor);document.body.dataset.heroHoodie='fitted';document.body.dataset.hoodieFit=JSON.stringify(fit);
    }catch(e){document.body.dataset.heroHoodie='fallback';console.warn('Reference hoodie fitting failed',e)}
   }
+  // Preserve the rig and authored textures; correct the surface response of the cast.
+  if(new URLSearchParams(location.search).get('art')!=='legacy'){
+   const processed=new Set(),surface={skin:0,hair:0,cloth:0};
+   asset.scene.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material||[])){if(!m?.isMeshStandardMaterial||processed.has(m))continue;processed.add(m);const n=(o.name+' '+m.name).toLowerCase();
+    if(/hair|scalp|eyebrow/.test(n)){m.roughness=.78;m.metalness=0;m.envMapIntensity=.32;surface.hair++}
+    else if(/skin|body|face|head|human/.test(n)&&!/eye|teeth|lash|shoe|jacket|hoodie|shirt|pants/.test(n)){m.roughness=.63;m.metalness=0;m.envMapIntensity=.38;surface.skin++}
+    else if(/hoodie|sweatshirt|techwear|jacket|shirt|pants|trouser/.test(n)){m.roughness=.94;m.metalness=0;m.envMapIntensity=.27;surface.cloth++}
+   }});document.body.dataset[role==='castHero'?'heroSurface':'friendSurface']=JSON.stringify(surface);
+  }
   humanAssets.set(role,asset);count++;
  }catch(e){console.warn('Cinematic cast unavailable',role,e)}}
  document.body.dataset.castAssets=count===2?'ready:2':'fallback:'+count;
@@ -1016,7 +1025,7 @@ function makeCourt(){
  leafGroups.forEach((shapes,i)=>{const leaves=instanceModels(shapes,leafGeo,greens[i],treeFallback);if(leaves)leaves.castShadow=qualityMode!==1;});
  const benchWood=applyPBR(mat('#846449',.85),'wood',.42);
  for(const x of [-9.7,9.7]){for(let j=0;j<4;j++)cube(2.7,.075,.13,benchWood,x,.53,2.45+j*.15,g);for(let j=0;j<3;j++)cube(2.7,.13,.075,benchWood,x,.83+j*.15,2.82,g);for(const dx of [-1,1]){cube(.10,.52,.48,metal,x+dx,.26,2.7,g);cube(.08,.68,.08,metal,x+dx,.84,2.82,g)}}
- const key=new THREE.DirectionalLight('#ffd2a0',3.5);key.position.set(-11,7.2,8);key.castShadow=qualityMode!==1;key.shadow.mapSize.set(iosGPU?512:mobileGPU?1024:2048,iosGPU?512:mobileGPU?1024:2048);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0002;key.shadow.normalBias=.018;key.shadow.radius=3;const fill=new THREE.DirectionalLight('#c3d8ed',.57);fill.position.set(7,5,-9);world.add(key,key.target,fill,new THREE.HemisphereLight('#bfd4e8','#79634e',.64));
+ const key=new THREE.DirectionalLight('#ffc18a',3.1);key.position.set(-13,5.6,9);key.castShadow=qualityMode!==1;key.shadow.mapSize.set(iosGPU?512:mobileGPU?1024:2048,iosGPU?512:mobileGPU?1024:2048);Object.assign(key.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.5,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0002;key.shadow.normalBias=.018;key.shadow.radius=3;const fill=new THREE.DirectionalLight('#c5dbff',.72);fill.position.set(7,5,-9);const bounce=new THREE.DirectionalLight('#e9c7a3',.24);bounce.position.set(2,1.2,6);world.add(key,key.target,fill,bounce,new THREE.HemisphereLight('#b9d0ee','#79634e',.48));
  const pebble=document.createElement('canvas');pebble.width=pebble.height=256;const pc=pebble.getContext('2d');pc.fillStyle='#888';pc.fillRect(0,0,256,256);let ps=981;for(let i=0;i<10000;i++){ps=Math.imul(ps,1664525)+1013904223|0;const x=(ps>>>0)%256;ps=Math.imul(ps,1664525)+1013904223|0;const y=(ps>>>0)%256;pc.fillStyle=i%2?'#b5b5b5':'#555';pc.fillRect(x,y,1,1)}
  const pebbleTex=new THREE.CanvasTexture(pebble);pebbleTex.wrapS=pebbleTex.wrapT=THREE.RepeatWrapping;pebbleTex.repeat.set(3,2);g.userData.courtTextures.add(pebbleTex);
  const ball=new THREE.Mesh(new THREE.SphereGeometry(.12,32,24),new THREE.MeshStandardMaterial({color:'#aa592d',roughness:.92,bumpMap:pebbleTex,bumpScale:.0014}));ball.castShadow=true;g.add(ball);
@@ -1323,7 +1332,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.37';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.38';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
