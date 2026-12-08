@@ -52,7 +52,7 @@ jobs:
       - name: Optimize tree for mobile GPUs
         run: |
           mkdir -p assets/environment/tree_small_02
-          npx -y @gltf-transform/cli@4.2.1 optimize /tmp/dominio-tree-source/tree.gltf assets/environment/tree_small_02/tree.glb --compress meshopt --texture-compress webp --texture-size 512 --simplify-ratio 0.08 --simplify-error 0.02
+          npx -y @gltf-transform/cli@4.2.1 optimize /tmp/dominio-tree-source/tree.gltf assets/environment/tree_small_02/tree.glb --compress meshopt --texture-compress webp --texture-size 512 --simplify-ratio 0.035 --simplify-error 0.12
           cp /tmp/dominio-tree-source/SOURCE.txt assets/environment/tree_small_02/
           python3 - <<'PY'
           import pathlib,struct,json,hashlib
