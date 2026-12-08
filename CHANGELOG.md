@@ -54,3 +54,6 @@ Six recorded voices verified decoded/played in Chromium; original BVH sources ex
 
 ## 1.5.13 — DESPERTAR
 Unified canvas-based projection and viewport across gameplay and cinematics; isolate humanoid normalization from animated roots; correct actual experimental actor selection. Added mobile DPR 3 projection and rig-proportion checks and screenshots. Syntax checked; new runtime and iOS validation pending. Menu and save schema unchanged.
+
+## 1.5.14 — DESPERTAR
+Four-sided cinematic neighborhood, textured court, improved lighting, foliage, benches and shot-specific lenses. Incorrect experimental friend model quarantined pending replacement; prior male model is temporary. Syntax checked, runtime visual validation pending. Menu/save schema unchanged.
