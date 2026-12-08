@@ -14,6 +14,8 @@ try{
  await page.evaluate(()=>{window.__cameraSamples=[];let last=0;const read=()=>{const now=performance.now(),v=document.body.dataset.cinematicCamera;if(v&&now-last>100){last=now;window.__cameraSamples.push({wallMs:now,...JSON.parse(v)});}if(window.__cameraSamples.length<3000)requestAnimationFrame(read)};requestAnimationFrame(read)});
  await page.locator('#start').click({timeout:30000});
  await page.waitForFunction(()=>document.body.dataset.prologueShot==='1',{},{timeout:120000});
+ await page.waitForFunction(()=>{try{const a=JSON.parse(document.body.dataset.courtAudio);return a.state==='running'&&a.peak>.002}catch(e){return false}},{},{timeout:30000});
+ console.log('Measured audio signal',await page.evaluate(()=>document.body.dataset.courtAudio));
  await page.screenshot({path:'reference-output/close-up.jpg',type:'jpeg',quality:86,timeout:60000});
  const shot=await diagnostics();console.log('Real captured frame',JSON.stringify(shot));
  await page.waitForFunction(()=>document.body.dataset.courtTrees?.startsWith('ready:'),{},{timeout:60000});
