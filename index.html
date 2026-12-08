@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="DOMÍNIO"/>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{document.documentElement.dataset.pwa='registered';r.update().catch(()=>{})}).catch(e=>{document.documentElement.dataset.pwa='failed';console.warn('PWA registration',e)}))}</script>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.29 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.30 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -1107,6 +1107,48 @@ function renderCourtFrame(world){
  if(court?.key){court.key.castShadow=qualityMode!==1;const now=performance.now();if(court.key.castShadow&&now-(court.shadowAt||0)>(iosGPU?160:mobileGPU?100:32)){court.shadowAt=now;renderer.shadowMap.needsUpdate=true;}}renderer.clear(true,true,true);renderer.render(world,camera);
  const size=renderer.getDrawingBufferSize(new THREE.Vector2());document.body.dataset.prologueViewport=w+'x'+h+':'+size.x+'x'+size.y;
 }
+// Deliberate cinematic coverage. Fixed focal length within a take, eased dolly
+// moves, restrained tracking, motivated hard cuts, and stable eyelines.
+function directPrologueCamera(st,c,h,f,ball,t,res,dt,shot){
+ const V=sv, hero=h.position,friend=f.position;
+ const q=x=>{x=clamp(x,0,1);return x*x*x*(x*(x*6-15)+10)};
+ const anchor=(actor,y)=>actor.position.clone().add(V(0,y,0));
+ const head=(actor)=>{const rig=actor.userData.detailedHuman,b=rig&&rigBone(rig.root,'head');return b?b.getWorldPosition(V(0,0,0)):anchor(actor,1.65)};
+ const front=V(0,0,-1),side=V(1,0,0),axis=friend.clone().sub(hero);axis.y=0;if(axis.lengthSq()<.001)axis.copy(front);axis.normalize();
+ const cross=V(-axis.z,0,axis.x);
+ let p,target,lens,name,cut=shot;
+ switch(shot){
+ case 0:{const u=q(t/4);name='01 — plano geral / travelling';lens=28;p=V(-5.4+1.35*u,1.68,5.9-.5*u);target=V(-.2,1.05,-2.65);break}
+ case 1:{const u=q((t-4)/4);name='02 — plano médio / drible';lens=35;p=hero.clone().add(V(2.45-.22*u,1.68,-2.05-.25*u));target=anchor(h,1.15);target.x+=.10;break}
+ case 2:{const u=q((t-8)/3),eye=head(h);name='03 — retrato / concentração';lens=50;p=hero.clone().add(V(1.05-.12*u,1.78,-2.64+.18*u));target=eye.clone().add(V(.04,-.24,0));break}
+ case 3:{const u=q((t-11)/4);name='04 — arremesso / pan';lens=30;p=V(-4.45+.52*u,2.04,1.1-.18*u);target=anchor(h,1.64).lerp(ball,clamp((t-11.05)/.65,0,.82));target.y=clamp(target.y,1.25,3.6);break}
+ case 4:{name='05 — acompanhamento / corrida';lens=30;p=hero.clone().add(V(-1.1,1.70,3.8));target=anchor(h,1.02).add(V(.12,0,-1.05));break}
+ case 5:{const u=q((t-19.5)/4.5);name='06 — plano conjunto / chegada';lens=32;const mid=hero.clone().lerp(friend,.5);p=mid.clone().addScaledVector(cross,-4.65+.22*u);p.y=1.73;target=mid.clone();target.y=1.24;break}
+ case 6:{const u=q((t-24)/2);name='07 — arremesso do amigo';lens=35;p=friend.clone().add(V(-3.25+.18*u,1.74,-2.1));target=anchor(f,1.38).lerp(ball,clamp((t-24.58)*.8,0,.52));target.y=clamp(target.y,1.3,3.1);break}
+ case 7:{const u=q((t-26)/2),eye=head(h);name='08 — reação / close';lens=55;p=hero.clone().addScaledVector(axis,2.65-.15*u).addScaledVector(cross,-.72);p.y=1.76;target=eye.clone().add(V(0,-.20,0));break}
+ default:{name='09 — perseguição / ombro';lens=32;p=hero.clone().addScaledVector(axis,-3.15).addScaledVector(cross,-.58);p.y=1.84;target=hero.clone().lerp(friend,.58);target.y=1.35;if(res>1.1){cut=9;name='10 — revelação / contraplano';lens=42;p=V(5.05,1.74,1.9);target=V(7.05,1.30,4)}break}
+ }
+ // The camera remains inside the playable court; avoid shooting from behind
+ // boundary geometry. Hard cuts are allowed only at shot boundaries.
+ p.x=clamp(p.x,-7.45,7.45);p.z=clamp(p.z,-10.3,10.3);
+ const cs=st.cameraState||(st.cameraState={cut:-1,pos:p.clone(),aim:target.clone(),velocity:V(0,0,0),aimVelocity:V(0,0,0),lastQ:new THREE.Quaternion()});
+ const changed=cs.cut!==cut;const old=cs.pos.clone();
+ if(changed){cs.cut=cut;cs.pos.copy(p);cs.aim.copy(target);cs.velocity.set(0,0,0);cs.aimVelocity.set(0,0,0);}
+ else{
+  // Analytic critically damped spring: frame-rate independent, no overshoot
+  // from a static target, with camera aim settling slower than actor motion.
+  const spring=(x,v,goal,omega)=>{const delta=x.clone().sub(goal),j=v.clone().addScaledVector(delta,omega),e=Math.exp(-omega*dt);x.copy(goal).addScaledVector(delta.addScaledVector(j,dt),e);v.addScaledVector(j,-omega*dt).multiplyScalar(e)};
+  spring(cs.pos,cs.velocity,p,shot===4||shot===8?6.0:4.0);spring(cs.aim,cs.aimVelocity,target,shot===3||shot===6?4.2:3.8);
+ }
+ camera.position.copy(cs.pos);camera.up.set(0,1,0);
+ // A 36 mm full-frame horizontal gate, cropped to the current viewport.
+ const vfov=THREE.MathUtils.radToDeg(2*Math.atan(36/(2*lens*Math.max(1.25,camera.aspect))));
+ if(Math.abs(camera.fov-vfov)>.001){camera.fov=vfov;camera.updateProjectionMatrix()}
+ camera.lookAt(cs.aim);camera.updateMatrixWorld(true);
+ if(st.shot!==shot){st.shot=shot;document.body.dataset.prologueShot=String(shot)}
+ const ndc=head(h).project(camera),speed=changed?0:old.distanceTo(cs.pos)/Math.max(dt,.001),angular=changed?0:THREE.MathUtils.radToDeg(cs.lastQ.angleTo(camera.quaternion))/Math.max(dt,.001);cs.lastQ.copy(camera.quaternion);
+ document.body.dataset.cinematicCamera=JSON.stringify({take:cut,name,lens,cut:changed,speed:+speed.toFixed(3),angular:+angular.toFixed(2),heroHead:[+ndc.x.toFixed(3),+ndc.y.toFixed(3)],position:cs.pos.toArray().map(x=>+x.toFixed(3))});
+}
 function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const target=player.pos.clone();target.y+=1.45;camera.position.set(target.x+.62,target.y+1,target.z+5.2);camera.lookAt(target);$('storyFade').style.opacity=String(1-clamp(story.time/.6,0,1));applyWorldLight(solarState(gameTime),false);renderRadiance();if(story.time>=1.2)endStory();return}
  const st=story,c=court;if(document.hidden)return;if(mobileGPU){const budgetNow=performance.now();st.budgetTime=(st.budgetTime||0)+Math.min(1,(budgetNow-(st.budgetLast||budgetNow))/1000);st.budgetLast=budgetNow;st.budgetFrames=(st.budgetFrames||0)+1;if(st.budgetTime>=1.5){const fps=st.budgetFrames/st.budgetTime,old=renderer.getPixelRatio(),cap=iosGPU?1:1.25,next=clamp(old+(fps<24?-.12:fps>30?.04:0),.65,cap);if(Math.abs(next-old)>.025)renderer.setPixelRatio(next);document.body.dataset.prologueBudget=JSON.stringify({fps:Math.round(fps),ratio:next});st.budgetTime=0;st.budgetFrames=0;}}st.time=Math.min(32,st.time+dt);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
  h.position.set(0,0,2);f.position.set(5.8,0,5);f.visible=t>=19.5;storyFace(h,0,-8);storyFace(f,0,2);
@@ -1127,21 +1169,11 @@ function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const t
  if(grip){bp.lerp(grip,t<10?.75:1);if(t>=10&&t<11.2)st.heroRelease=bp.clone();if(t>=18.05&&t<23)st.passRelease=bp.clone();if(t>=23.94&&t<24.6)st.friendRelease=bp.clone();}
  document.body.dataset.prologueBallOwner=owner===h?'hero':owner===f?'friend':'flight';document.body.dataset.prologueGripError=grip?bp.distanceTo(grip).toFixed(4):'none';
  ball.position.copy(bp);ball.rotation.set(t*3.6,t*.8,t*1.2);
- const focus=sv(h.position.x,1.4,h.position.z),cam=sv(0,2,5);
- if(t<4){cam.set(-4.5+.68*t,1.9,4.5-.45*t);focus.set(0,1.05,1.7)}
- else if(t<8){const u=storyEase((t-4)/4);cam.set(2.25-.22*u,1.72,.45-.15*u);focus.set(.02,1.31,1.93)}
- else if(t<11){const head=h.userData.detailedHuman&&rigBone(h.userData.detailedHuman.root,'head');const eye=head?head.getWorldPosition(sv(0,0,0)):h.position.clone().add(sv(0,1.68,0));cam.copy(eye).add(sv(1.03,.03,-1.90));focus.copy(eye).add(sv(0,-.23,0))}
- else if(t<15){cam.set(3.6,2.3,4.4);focus.copy(bp).lerp(sv(0,1.5,1.6),.25)}
- else if(t<19.5){cam.copy(h.position).add(sv(-2.2,1.9,2.8));focus.y=1.2}
- else if(t<24){cam.set(-1.9,1.8,-.8);focus.copy(h.position).lerp(f.position,.47);focus.y=1.4}
- else if(t<26){cam.set(4.8,2.3,2.8);focus.copy(bp).lerp(sv(2.8,1.6,-.25),.25)}
- else if(t<28){const dir=f.position.clone().sub(h.position).normalize();cam.copy(h.position).addScaledVector(dir,1.35).add(sv(.48,1.66,0));focus.set(h.position.x,1.56,h.position.z)}
- else {const dir=f.position.clone().sub(h.position).normalize();cam.copy(h.position).addScaledVector(dir,-2.35).add(sv(0,1.8,.65));focus.copy(h.position).lerp(f.position,.62);focus.y=1.45;if(res>1.1){cam.set(5.2,1.75,2.1);focus.set(7.1,1.35,4)}}
  const shot=t<4?0:t<8?1:t<11?2:t<15?3:t<19.5?4:t<24?5:t<26?6:t<28?7:8;
- if(st.shot!==shot){st.shot=shot;document.body.dataset.prologueShot=String(shot)}
+ directPrologueCamera(st,c,h,f,bp,t,res,dt,shot);
  $('storyCaption').textContent=tickPrologueDialogue(st,t,res);$('storyFade').style.opacity=String(Math.max(0,1-t/1.8,res>6.05?clamp((res-6.05)/1,0,1):0));
  if(t>=32&&res===0){$('storyAction').hidden=false;$('storyScene').classList.add('qte');$('storyMeter').firstElementChild.style.width=(st.press/8*100)+'%'}
- document.body.dataset.prologuePhase=res>0?'reveal':t>=32?'interaction':t>=19.5?'friend':'basketball';document.body.dataset.prologueModels=String(Number(!!h.userData.detailedHuman)+Number(!!f.userData.detailedHuman));document.body.dataset.prologueSeparation=h.position.distanceTo(f.position).toFixed(3);camera.position.copy(cam);camera.fov=[49,43,41,53,50,43,51,34,47][shot];camera.updateProjectionMatrix();camera.lookAt(focus);renderer.toneMappingExposure=1.10;renderCourtFrame(c.world);if(res>7.1)endStory();
+ document.body.dataset.prologuePhase=res>0?'reveal':t>=32?'interaction':t>=19.5?'friend':'basketball';document.body.dataset.prologueModels=String(Number(!!h.userData.detailedHuman)+Number(!!f.userData.detailedHuman));document.body.dataset.prologueSeparation=h.position.distanceTo(f.position).toFixed(3);renderer.toneMappingExposure=1.10;renderCourtFrame(c.world);if(res>7.1)endStory();
 }
 const moneyFmt=n=>'R$ '+Math.round(n).toLocaleString('pt-BR'),propertyKey=l=>l.x.toFixed(1)+','+l.z.toFixed(1);
 const missions=[{id:'explore',title:'Conheça a cidade',detail:'Visite seis lugares diferentes.',goal:6,reward:120000,progress:()=>visited.size},{id:'drive',title:'Rei das avenidas',detail:'Dirija 500 metros pelas ruas.',goal:500,reward:180000,progress:()=>driven},{id:'empire',title:'Império urbano',detail:'Compre três propriedades.',goal:3,reward:250000,progress:()=>owned.size},{id:'guardian',title:'Guardião de Nova Aurora',detail:'Derrote cinco criaturas.',goal:5,reward:300000,progress:()=>killCount},{id:'citizen',title:'Uma cidade melhor',detail:'Alcance 30 pontos de reputação.',goal:30,reward:200000,progress:()=>reputation}];
@@ -1176,7 +1208,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.29';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.30';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
