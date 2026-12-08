@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/mobile-cast.yml']
+    paths: ['.github/workflows/mobile-cast.yml', 'assets/characters/cast/wardrobe/*.json']
 permissions:
   contents: write
 jobs:
@@ -17,17 +17,17 @@ jobs:
           node-version: '22'
       - name: Export low-detail male actors and compress textures
         run: |
-          mkdir -p /tmp/cast-mobile assets/characters/cast/mobile
-          npx -y ara3d@0.22.0 export --params assets/characters/cast/hero.json --params assets/characters/cast/friend.json --detail low --formats glb --animations idle,walk,run --out /tmp/cast-mobile
+          mkdir -p /tmp/cast-mobile assets/characters/cast/urban
+          npx -y ara3d@0.22.0 export --params assets/characters/cast/wardrobe/hero.json --params assets/characters/cast/wardrobe/friend.json --detail low --formats glb --animations idle,walk,run --out /tmp/cast-mobile
           for name in dominio-hero dominio-friend; do
             npx -y @gltf-transform/cli@4.2.1 resize "/tmp/cast-mobile/$name.glb" "/tmp/cast-mobile/$name-resized.glb" --width 512 --height 512
-            npx -y @gltf-transform/cli@4.2.1 meshopt "/tmp/cast-mobile/$name-resized.glb" "assets/characters/cast/mobile/$name.glb"
+            npx -y @gltf-transform/cli@4.2.1 meshopt "/tmp/cast-mobile/$name-resized.glb" "assets/characters/cast/urban/$name.glb"
           done
       - name: Validate actual facial morphs and decoded geometry budget
         run: |
           python3 - <<'PY'
           import json, pathlib, struct, hashlib
-          root=pathlib.Path('assets/characters/cast/mobile')
+          root=pathlib.Path('assets/characters/cast/urban')
           records=[]
           for role,name in [('castHero','dominio-hero'),('castFriend','dominio-friend')]:
               raw=(root/(name+'.glb')).read_bytes()
@@ -54,15 +54,15 @@ jobs:
               assert len(raw)<=6000000,(name,len(raw))
               assert morph_bytes<=48000000,(name,morph_bytes)
               records.append(dict(role=role,name=name,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),triangles=tris,morphBytes=morph_bytes,facialTargets=sorted(targets)))
-          (root/'manifest.json').write_text(json.dumps(dict(version=1,models=records),indent=2)+'\n')
+          (root/'manifest.json').write_text(json.dumps(dict(version=1,wardrobe='urban-v1',models=records),indent=2)+'\n')
           print(json.dumps(records,indent=2))
           PY
       - name: Publish verified mobile variants
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/characters/cast/mobile
+          git add assets/characters/cast/urban
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "assets: publish validated low-detail mobile cinematic cast"
+          git commit -m "assets: publish validated urban wardrobe cinematic cast"
           git pull --rebase origin main
           git push origin HEAD:main
