@@ -1,0 +1,27 @@
+name: Mirror verified model assets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/mirror-models.yml']
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify pinned asset bytes
+        run: |
+          python3 tools/validate_assets.py --mirror
+          sha256sum -c tools/model-assets.sha256
+      - name: Commit only verified assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          while read -r hash path; do git add -- "$path"; done < tools/model-assets.sha256
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'assets: vendor eight hash-verified CC0 GLB files'
+          git pull --rebase origin main
+          git push origin HEAD:main
