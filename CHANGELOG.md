@@ -21,3 +21,6 @@ Central urban pilot with mounted signage, varied storefronts, street and sidewal
 
 ## 1.5.1 — PRESENÇA
 Added a version-pinned CC0 GLB character loader, animated model pooling and a procedural fallback. Idle/walk blending is implemented; real asset loading and mobile gameplay still require verification. No menu or save changes.
+
+## 1.5.2 — MOBILIDADE
+Added external vehicle GLB integration, wheel animation, nearby pooling, character idle variation, guarded GLB transport and an asset validation/mirroring utility. Syntax and provider metadata checked; downloads and in-game appearance not yet verified. Intro sound refinement remains a separate planned item.
