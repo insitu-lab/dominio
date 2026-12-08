@@ -1,0 +1,48 @@
+name: Import CC0 hoodie candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-hoodie.yml']
+permissions:
+  contents: write
+jobs:
+  hoodie:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download pinned source and verify Git blob identity
+        run: |
+          python3 - <<'PY'
+          import pathlib,urllib.request,json,struct,hashlib
+          root=pathlib.Path('assets/characters/cast/hoodie-source')
+          root.mkdir(parents=True,exist_ok=True)
+          url='https://raw.githubusercontent.com/kblood/CharacterCreator/852e48f316b90a0937234886630e4fb4cdfd1f78/output/clothing_hoodie.glb'
+          with urllib.request.urlopen(url,timeout=45) as response:
+              raw=response.read()
+          assert len(raw)==684848
+          assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()=='85999d3584078c11e9e4637ea53d88b150a775c3'
+          magic,version,total,n,typ=struct.unpack_from('<5I',raw)
+          assert (magic,version,total,typ)==(0x46546c67,2,len(raw),0x4e4f534a)
+          g=json.loads(raw[20:20+n])
+          assert g.get('skins') and g.get('meshes')
+          def describe(g):
+              return {'meshes':[{'name':m.get('name'),'primitives':[{'position':g['accessors'][p['attributes']['POSITION']],'attributes':list(p['attributes']),'targets':len(p.get('targets',[]))} for p in m['primitives']]} for m in g['meshes']], 'joints':[[{'name':g['nodes'][i].get('name'),'translation':g['nodes'][i].get('translation'),'rotation':g['nodes'][i].get('rotation')} for i in s['joints']] for s in g.get('skins',[])], 'nodes':[{'name':n.get('name'),'mesh':n.get('mesh'),'skin':n.get('skin'),'translation':n.get('translation'),'rotation':n.get('rotation'),'scale':n.get('scale')} for n in g['nodes'] if 'mesh' in n], 'materials':[m.get('name') for m in g.get('materials',[])]}
+          hero=pathlib.Path('assets/characters/cast/mobile/dominio-hero.glb').read_bytes()
+          hlen=struct.unpack_from('<I',hero,12)[0]
+          report={'source':url,'license':'CC0-1.0 per upstream LICENSE-NOTES.md','sha256':hashlib.sha256(raw).hexdigest(),'donor':describe(g),'target':describe(json.loads(hero[20:20+hlen]))}
+          (root/'hoodie.glb').write_bytes(raw)
+          (root/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+          (root/'SOURCE.txt').write_text('MakeHuman male_casualsuit02 sweater + hood-down extension by CharacterCreator, CC0-1.0 garment output. Pinned upstream: https://github.com/kblood/CharacterCreator/tree/852e48f316b90a0937234886630e4fb4cdfd1f78 ; license notes: https://github.com/kblood/CharacterCreator/blob/852e48f316b90a0937234886630e4fb4cdfd1f78/LICENSE-NOTES.md\nUnfitted source; do not activate in gameplay before retargeting and visual tests.\n')
+          print(json.dumps(report,indent=2))
+          PY
+      - name: Commit validated source and rig report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/characters/cast/hoodie-source
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "assets: import CC0 hood-down sweater and donor-target rig report"
+          git pull --rebase origin main
+          git push origin HEAD:main
