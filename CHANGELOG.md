@@ -27,3 +27,6 @@ Added external vehicle GLB integration, wheel animation, nearby pooling, charact
 
 ## 1.5.3 — FLUXO
 Directional traffic lanes, braking, headway, signal phase logic, curved intersection trajectories, distance-based gait and smoother animation blending. Added read-only GitHub Actions asset validation workflow. Syntax and isolated lane/signal checks passed; model downloads and browser gameplay not confirmed.
+
+## 1.5.4 — HORIZONTE
+Eight hash-verified character/vehicle GLB assets physically mirrored into main. Reworked day/night sun, lighting, cloud shading and weather fog; reduced screen vignette. Replaced studio intro sound with an original gentle synchronized motif. JavaScript, 1440 solar-state checks and PCM sample validation passed. Browser smoke workflow added; real-device rendering, listening and performance remain unverified.
