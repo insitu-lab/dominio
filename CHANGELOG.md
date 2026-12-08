@@ -57,3 +57,6 @@ Unified canvas-based projection and viewport across gameplay and cinematics; iso
 
 ## 1.5.14 — DESPERTAR
 Four-sided cinematic neighborhood, textured court, improved lighting, foliage, benches and shot-specific lenses. Incorrect experimental friend model quarantined pending replacement; prior male model is temporary. Syntax checked, runtime visual validation pending. Menu/save schema unchanged.
+
+## 1.5.15 — DESPERTAR
+Skeletal basketball possession, release-based ballistic flight, improved pickup/pass timing, stable head gaze and real reach diagnostic. Syntax checked; browser and visual validation pending. Menus and saves unchanged.
