@@ -64,3 +64,9 @@ Current gameplay commit acc317b6c5a7dba5d6b5a3dd41acc721f47af87e, index blob b97
 
 ## Work in progress — next iteration
 Verified 1.5.2 source blob b97a46d611a092a8e04348b0faa3a5144bab8e52. Direct DNS check still fails; authorized PC is offline. Prioritize an independent validation path, grounded traffic motion and animation improvements that also work with fallback meshes. Preserve menus and saves.
+
+## 1.5.3 — FLUXO (2026-12-07)
+Current index blob c64e80dfc04e64a76568c0e949403e152568fabe; commits edf7cc8bb5db6de0a855f99e5899c13adb0e3b8b and 0ab63a7668e599a2c093286c388ab4fc47bdc672. Added read-only GitHub Actions workflow for pinned asset validation and artifact retention, commit a5ed4c22a1bb61a068de4be2ac5286a4fa8a96af.
+- Traffic uses directional lanes, acceleration and braking, following distance, signal phases, continuous quadratic intersection turns, and gradual rejoining after player exits vehicle. Wheel spin uses actual traffic speed. Fallback gait cycles are distance-based; detailed idle/walk blending is smoother. Menu and save schema unchanged.
+- Inline JavaScript parsing and 1012 checks of mutually exclusive signal phases and lane offsets passed. These are isolated logic checks, not full traffic simulation or gameplay tests. Remote PC offline and container DNS failure prevent live model downloads/rendering. Asset validation workflow was committed, but no run was returned at first check; no model bytes or verified artifact claimed. Traffic visuals, signal mesh synchronization, intersections and FPS require real tests.
+- Next: check Actions run and retrieve verified files if available; validate animation and vehicles on device, refine visual composition, implement dedicated original intro audio pass, preserve 1.4.7 menus. Do not claim parity with GTA VI.
