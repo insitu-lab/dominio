@@ -2,18 +2,19 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 const browser = await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 const page = await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1,hasTouch:true,isMobile:true});
-const errors=[],warnings=[],failed=[];
+const errors=[],warnings=[],failed=[],castMode=process.env.CAST_MODE==='1';
 page.on('pageerror',e=>errors.push(String(e)));
 page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')warnings.push(m.text().slice(0,500))});
 page.on('requestfailed',r=>failed.push({url:r.url(),reason:r.failure()?.errorText}));
 fs.mkdirSync('smoke-output',{recursive:true});
 try {
- await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded',timeout:90000});
+ await page.goto('http://127.0.0.1:8765/'+(castMode?'?cast=1&prologue=1':''),{waitUntil:'domcontentloaded',timeout:90000});
  await page.locator('#studioPlay').click({timeout:90000});
  await page.locator('#entryAccept').click({timeout:90000});
  await page.locator('#loading').waitFor({state:'detached',timeout:120000});
  await page.waitForFunction(()=>document.body.dataset.characterAssets==='ready:5'||document.body.dataset.characterAssets==='ready:4'||document.body.dataset.characterAssets==='fallback',{},{timeout:120000});
  await page.waitForFunction(()=>document.body.dataset.vehicleAssets==='ready:3'||document.body.dataset.vehicleAssets==='fallback',{},{timeout:120000});
+ if(castMode){const cast=await page.evaluate(()=>document.body.dataset.castAssets);console.log('Cinematic cast',cast,JSON.stringify(warnings));if(cast!=='ready:2')throw Error('Expected both verified cinematic cast models: '+cast);}
  const mocap=await page.evaluate(()=>document.body.dataset.mocapAssets);console.log('Captured motion assets',mocap,JSON.stringify(warnings));if(mocap!=='ready:6')throw Error('Expected six retargeted clips across hero and friend rigs: '+mocap);
  const version=await page.evaluate(()=>document.title.match(/·\s*(\d+(?:\.\d+)+)/)?.[1]);
  if(await page.locator('.menuBuild').textContent()!==version)throw Error('Menu version differs from document');
@@ -37,7 +38,7 @@ try {
  await page.screenshot({path:'smoke-output/prologue-friend.png'});
  await page.waitForFunction(()=>document.body.dataset.friendMotion==='shoot',{},{timeout:60000});
  await page.screenshot({path:'smoke-output/prologue-captured-friend-shot.png'});
- const facial=await page.evaluate(()=>({hero:Number(document.body.dataset.heroFaceTargets||0),friend:Number(document.body.dataset.friendFaceTargets||0)}));console.log('Actual face morph target bindings',JSON.stringify(facial));
+ const facial=await page.evaluate(()=>({hero:Number(document.body.dataset.heroFaceTargets||0),friend:Number(document.body.dataset.friendFaceTargets||0)}));console.log('Actual face morph target bindings',JSON.stringify(facial));if(castMode&&(facial.hero<10||facial.friend<10))throw Error('Actual cinematic facial morph bindings incomplete');
  await page.locator('#storyAction').waitFor({state:'visible',timeout:120000});
  const separation=await page.evaluate(()=>Number(document.body.dataset.prologueSeparation));
  console.log('Actor separation',separation);if(!Number.isFinite(separation)||separation<.70)throw Error('Actor overlap');
