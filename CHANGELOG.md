@@ -131,3 +131,12 @@ Added a local spatial-hash crowd-flow pass after pedestrian route updates. Nearb
 - A abertura da cena de quadra agora apresenta os dois personagens desde o primeiro plano, em vez de manter o amigo fora de cena até a sequência de diálogo.
 - O primeiro enquadramento foi ampliado para incluir ambos e a relação espacial da quadra; o amigo recebe movimento sutil de espera durante o início.
 - Alteração candidata: ainda depende de captura visual e revisão de enquadramento; não declarar a introdução aprovada sem inspecionar o resultado.
+
+
+## 1.5.48 — Introdução com interação desde o primeiro plano
+- Substituído o modelo do companheiro cinematográfico: a captura anterior mostrou que `dominio-friend` apresentava uma personagem feminina, em desacordo com a direção aprovada para o elenco masculino. A cena agora usa o modelo masculino `hiker` já presente no pipeline de personagens.
+- O companheiro entra em movimento desde a abertura, aproximando-se do protagonista em vez de permanecer parado fora da ação.
+- A primeira fala do amigo foi antecipada para o começo da cena, sincronizando provocação, aproximação e drible.
+- O primeiro enquadramento agora é identificado nos diagnósticos como plano conjunto.
+- Smoke test: adicionada captura e asserção explícita de visibilidade/enquadramento dos dois atores no primeiro plano; corrigido acesso de testes a funções/estado privados por uma ponte local restrita a localhost.
+- Ainda requer captura visual e execução dos dois modos de gameplay antes de aprovação.
