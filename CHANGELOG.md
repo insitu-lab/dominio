@@ -148,3 +148,5 @@ Added a local spatial-hash crowd-flow pass after pedestrian route updates. Nearb
 - Build label atualizado para 1.5.49.
 - Adicionado diagnóstico de posição/velocidade do amigo durante a aproximação inicial para comprovar que ele se move em vez de apenas estar visível.
 - Smoke test agora exige o modelo `hiker` e velocidade de aproximação positiva no primeiro plano.
+
+- QA final: diagnóstico explícito `prologueCompanionModel` para verificar a identidade do modelo em runtime; smoke exige `hiker` tanto no estado do ator quanto no diagnóstico.
