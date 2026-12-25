@@ -1,9 +1,9 @@
 # DOMÍNIO — Development checkpoint
 
-Updated: 2026-12-07
-Version: DOMÍNIO ∞ — NOVA ERA · 1.4.7 — AVENIDA
+Updated: 2026-12-24
+Version: DOMÍNIO ∞ — NOVA ERA · 1.5.39 — DESPERTAR
 Branch: main
-Verified index.html blob: a093dfffb379dd967087ba95a289fbdad576cfaf
+Verified index.html blob: 5a6d4c92cda93abd6c968ba50eedd5d5fe4376c1
 
 ## Direction
 Original urban open-world sandbox with extraordinary freedom and powers. GTA is a reference for open-world gameplay; God of War is a graphics-quality reference only. The game should not become a God of War clone.
@@ -181,3 +181,9 @@ Commit 2614f3206cb3625b9e9b9e3403bbd4b155d84e8a replaces urban cast run clip wit
 
 ## 1.5.33 — user-device film review and framing corrections
 Reviewed the user's 85.66-second Android screen recording at two-second intervals: visible rigid dribble, unconvincing posture and reaction, empty dialogue framing at approximately 56–60 s, weak reveal, simple facades and artificial clothing/hair. Recording had AAC audio, overall mean -26.6 dBFS, peak -2.6 dBFS, near-silent interval 8.68–30.31 s at -45 dB threshold; these are recording measurements, not proof of all in-game voices. Screen recording showed 1.5.32 awaiting publication, so do not attribute all defects to the new build. Commit 87b03cf535094ba7364ee7ac51242ab8dc878860 replaces overly wide opening, ball-only pan, and fixed-distance dialogue coverage with an arrival single and separation-aware two-shot; tracks both actors' projected heads and chests. Syntax passed, browser/device visual validation pending. Preserve previous gameplay, menus, saves and PWA. User rating 50/3000 is an artistic rejection, not a technical benchmark. No 1.6 approval.
+
+
+## 1.5.39 — verified continuation checkpoint (2026-12-24)
+- Actual main source was inspected before changes: 1.5.38, index blob 57e0e50599d0c2cd55cce7606e7670a738315bcb. Latest prior commit dbc4604e33522cdb27060f5f8035b8128761d910 refined the cinematic cast surface response and golden-hour lighting. The 1.5.38 reference-capture workflow 48117325797 completed successfully and uploaded artifact 16191968843 (7.9 MB). Its logs confirm urban cast `ready:2`, fitted reference hoodie with four details, four imported court trees, six motion clips, six dialogue files, and captured audio. The separate browser gameplay smoke 48117325819 was cancelled; no new gameplay pass or mobile-device validation is claimed.
+- Reviewed camera diagnostics: `friendHead` was far outside NDC during take 1 because the friend is intentionally invisible before story time 19.5. This was a misleading diagnostic, not a confirmed framing defect. Version 1.5.39 now reports actor visibility, intended composition, and head/chest in-frame status. The reference smoke waits for dialogue take 11 and requires both visible actors to fit the two-shot.
+- Changes committed to main: index update commit 724bb5ca3be78233021d33a239576c9934e8b0a9; reference test commit a806103188f64eec7f9f32091af8f79970eb07cd; changelog commit 4511c034ef457a231d40336f076aade5dbc12bc0. Gameplay camera coordinates, cinematic timing, menus, PWA, controls, and save schema were not altered. New reference workflow result is pending; verify its logs/artifact before claiming the framing gate passes. Do not promote to 1.6 without visual review and iOS validation.
