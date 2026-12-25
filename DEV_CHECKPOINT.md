@@ -242,3 +242,9 @@ Reviewed the user's 85.66-second Android screen recording at two-second interval
 
 - Complemento de atuação em 1.5.48 no commit `33f4ab1df1b9f5be3031d2aa8f388287601d277c`: o amigo tenta um gesto `wave` no momento da provocação (somente se o clip estiver disponível) e emite passos espaciais durante a aproximação.
 - Os workflows `51716640424`/`51716640348` e `51716742405`/`51716742408` permaneciam ativos no último polling; ainda aguardando artefatos para confirmar que o modelo masculino e o novo take inicial aparecem corretamente.
+
+
+## 1.5.49 — Validação da aproximação
+- Código `61c067a575f81aed9e99a3e910b48f8a3eba8ccf`: build label 1.5.49 e diagnóstico `prologueFriendApproach` com posição e velocidade do companheiro.
+- Teste `b4e8aeebd8c6b62919f4a39057796577b20e82ea`: exige companheiro `hiker` e movimento positivo durante o primeiro plano.
+- Aguardando os workflows mais recentes `51716918262`/`51716918398` e o novo disparo após 1.5.49. Capturas da 1.5.48 ainda não foram disponibilizadas.
