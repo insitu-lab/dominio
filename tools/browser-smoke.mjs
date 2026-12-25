@@ -61,6 +61,26 @@ try {
  if(crowd.active<0||crowd.pairs<0||crowd.adjusted<0||crowd.adjusted>crowd.active||crowd.vehicleYield<0||crowd.playerYield<0)throw Error('Crowd flow diagnostic invalid: '+JSON.stringify(crowd));
  const trafficAwareness=await page.evaluate(()=>Number(document.body.dataset.trafficAwareness));console.log('Traffic pedestrian-yield diagnostic',trafficAwareness);if(!Number.isFinite(trafficAwareness)||trafficAwareness<0)throw Error('Traffic awareness diagnostic invalid: '+trafficAwareness);
  const relationship=await page.evaluate(()=>{const a={id:'probe-a',friends:new Set()},b={id:'probe-b',friends:new Set()};const first=linkNPCFriends(a,b),mutual=a.friends.has(b.id)&&b.friends.has(a.id),reunion=linkNPCFriends(a,b);return {first,mutual,reunion}});console.log('NPC reciprocal friendship probe',JSON.stringify(relationship));if(relationship.first||!relationship.mutual||!relationship.reunion)throw Error('NPC friendship is not reciprocal or reunion state is invalid');
+ const behavior=await page.evaluate(()=>{
+  const n=npcs[0],c=cars[0];if(!n||!c)throw Error('NPC/vehicle probe fixtures unavailable');
+  const saved={npc:{x:n.pos.x,z:n.pos.z,mx:n.mesh.position.x,mz:n.mesh.position.z},player:{x:player.pos.x,z:player.pos.z},motion:{...playerMotion},car:{x:c.pos.x,z:c.pos.z,heading:c.heading,actualSpeed:c.actualSpeed,axis:c.axis,dir:c.dir,road:c.road,speed:c.speed,turn:c.turn}};
+  try{
+   n.pos.x=player.pos.x+2;n.pos.z=player.pos.z;n.mesh.position.x=n.pos.x;n.mesh.position.z=n.pos.z;
+   playerMotion.x=1;playerMotion.z=0;playerMotion.speed=8;updateCrowdFlow(.1);
+   const playerYield=JSON.parse(document.body.dataset.crowdFlow).playerYield;
+   playerMotion.x=0;playerMotion.z=0;playerMotion.speed=0;
+   c.pos.set(n.pos.x-3,0,n.pos.z);c.heading=0;c.actualSpeed=8;c.axis='x';c.dir=1;c.road=n.pos.z;c.speed=12;c.turn=null;
+   updateCrowdFlow(.1);
+   const vehicleYield=JSON.parse(document.body.dataset.crowdFlow).vehicleYield;
+   c.pos.set(n.pos.x-8,0,n.pos.z);c.heading=0;c.axis='x';c.dir=1;c.road=n.pos.z;c.speed=12;c.turn=null;
+   const trafficTargetSpeed=trafficTarget(c);
+   return {playerYield,vehicleYield,trafficTargetSpeed,desiredSpeed:c.speed};
+  }finally{
+   n.pos.x=saved.npc.x;n.pos.z=saved.npc.z;n.mesh.position.x=saved.npc.mx;n.mesh.position.z=saved.npc.mz;
+   playerMotion.x=saved.motion.x;playerMotion.z=saved.motion.z;playerMotion.speed=saved.motion.speed;
+   c.pos.set(saved.car.x,0,saved.car.z);c.heading=saved.car.heading;c.actualSpeed=saved.car.actualSpeed;c.axis=saved.car.axis;c.dir=saved.car.dir;c.road=saved.car.road;c.speed=saved.car.speed;c.turn=saved.car.turn;
+  }
+ });console.log('Crowd and traffic behavior probe',JSON.stringify(behavior));if(behavior.playerYield<1||behavior.vehicleYield<1||!Number.isFinite(behavior.trafficTargetSpeed)||behavior.trafficTargetSpeed>=behavior.desiredSpeed)throw Error('Synthetic pedestrian yielding/braking probe failed');
  await page.waitForTimeout(1000);
  const projection=async(label)=>{const p=await page.evaluate(()=>JSON.parse(document.body.dataset.worldProjection||'null'));if(!p||Math.abs(p.stretch-1)>.005||Math.abs((p.buffer[0]/p.buffer[1])/(p.css[0]/p.css[1])-1)>.006||(p.target&&(p.target[0]!==p.buffer[0]||p.target[1]!==p.buffer[1])))throw Error('Distorted projection '+label+' '+JSON.stringify(p));console.log('Projection '+label,JSON.stringify(p));return p};
  await page.setViewportSize({width:844,height:390});
