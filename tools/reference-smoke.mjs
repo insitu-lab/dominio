@@ -43,8 +43,11 @@ try{
  console.log('Motion and audio evidence',JSON.stringify({ground:motion.heroGround,foley:motion.courtFoley,run:motion.castRun,audio:motion.courtAudio}));
  fs.writeFileSync('reference-output/motion.json',JSON.stringify(motion,null,2));
  if(!JSON.parse(motion.courtFoley||'{}').step)throw Error('No contact-triggered footstep sound');
+ await page.waitForFunction(()=>{try{const c=JSON.parse(document.body.dataset.cinematicCamera||'null');return c?.take===11&&c.composition==='both'&&c.visible?.hero&&c.visible?.friend&&c.inFrame?.hero&&c.inFrame?.friend}catch(e){return false}},{},{timeout:120000});
  const samples=await page.evaluate(()=>window.__cameraSamples);
  fs.writeFileSync('reference-output/camera-timing.json',JSON.stringify(samples,null,2));
+ const twoShot=samples.filter(v=>v.take===11&&v.visible?.hero&&v.visible?.friend&&v.composition==='both');
+ if(!twoShot.some(v=>v.inFrame?.hero&&v.inFrame?.friend))throw Error('Two-shot failed to frame both visible actors');
  if(![0,1,2].every(t=>samples.some(v=>v.take===t)))throw Error('Missing camera coverage');
  const portrait=samples.filter(v=>v.take===2);
  if(!portrait.length||!portrait.every(v=>Number.isFinite(v.angular)&&Number.isFinite(v.speed)))throw Error('Invalid camera trajectory');
