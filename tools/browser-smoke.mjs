@@ -55,6 +55,9 @@ try {
  await page.locator('#storyScene').waitFor({state:'hidden',timeout:60000});
  if(await page.evaluate(()=>localStorage.getItem('dominio-prologue-157'))!=='seen')throw Error('Prologue completion was not persisted');
  await page.waitForFunction(()=>Number(document.body.dataset.detailedVehicles)>0&&Number(document.body.dataset.detailedPeople)>0,{},{timeout:60000});
+ await page.waitForFunction(()=>{try{const c=JSON.parse(document.body.dataset.crowdFlow||'null');return c&&Number.isFinite(c.active)&&Number.isFinite(c.pairs)&&Number.isFinite(c.adjusted)}catch(e){return false}},{},{timeout:15000});
+ const crowd=await page.evaluate(()=>JSON.parse(document.body.dataset.crowdFlow));console.log('Crowd flow diagnostic',JSON.stringify(crowd));
+ if(crowd.active<0||crowd.pairs<0||crowd.adjusted<0||crowd.adjusted>crowd.active)throw Error('Crowd flow diagnostic invalid: '+JSON.stringify(crowd));
  await page.waitForTimeout(1000);
  const projection=async(label)=>{const p=await page.evaluate(()=>JSON.parse(document.body.dataset.worldProjection||'null'));if(!p||Math.abs(p.stretch-1)>.005||Math.abs((p.buffer[0]/p.buffer[1])/(p.css[0]/p.css[1])-1)>.006||(p.target&&(p.target[0]!==p.buffer[0]||p.target[1]!==p.buffer[1])))throw Error('Distorted projection '+label+' '+JSON.stringify(p));console.log('Projection '+label,JSON.stringify(p));return p};
  await page.setViewportSize({width:844,height:390});
