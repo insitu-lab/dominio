@@ -239,3 +239,6 @@ Reviewed the user's 85.66-second Android screen recording at two-second interval
 
 - Build label atualizado para `1.5.48` no commit `3cb04edb6fb71a4fc19ca898410fa511d29a5227`.
 - Execução de validação sobre a revisão integrada: Browser gameplay smoke `51716742405` e Reference visual capture `51716742408`. No último registro consultado, ambos ainda estavam em execução; nenhuma aprovação deve ser inferida até os artefatos/logs finais.
+
+- Complemento de atuação em 1.5.48 no commit `33f4ab1df1b9f5be3031d2aa8f388287601d277c`: o amigo tenta um gesto `wave` no momento da provocação (somente se o clip estiver disponível) e emite passos espaciais durante a aproximação.
+- Os workflows `51716640424`/`51716640348` e `51716742405`/`51716742408` permaneciam ativos no último polling; ainda aguardando artefatos para confirmar que o modelo masculino e o novo take inicial aparecem corretamente.
