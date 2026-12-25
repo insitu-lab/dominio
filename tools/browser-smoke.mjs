@@ -60,9 +60,9 @@ try {
  const crowd=await page.evaluate(()=>JSON.parse(document.body.dataset.crowdFlow));console.log('Crowd flow diagnostic',JSON.stringify(crowd));
  if(crowd.active<0||crowd.pairs<0||crowd.adjusted<0||crowd.adjusted>crowd.active||crowd.vehicleYield<0||crowd.playerYield<0)throw Error('Crowd flow diagnostic invalid: '+JSON.stringify(crowd));
  const trafficAwareness=await page.evaluate(()=>Number(document.body.dataset.trafficAwareness));console.log('Traffic pedestrian-yield diagnostic',trafficAwareness);if(!Number.isFinite(trafficAwareness)||trafficAwareness<0)throw Error('Traffic awareness diagnostic invalid: '+trafficAwareness);
- const relationship=await page.evaluate(()=>{const a={id:'probe-a',friends:new Set()},b={id:'probe-b',friends:new Set()};const first=linkNPCFriends(a,b),mutual=a.friends.has(b.id)&&b.friends.has(a.id),reunion=linkNPCFriends(a,b);return {first,mutual,reunion}});console.log('NPC reciprocal friendship probe',JSON.stringify(relationship));if(relationship.first||!relationship.mutual||!relationship.reunion)throw Error('NPC friendship is not reciprocal or reunion state is invalid');
+ const relationship=await page.evaluate(()=>{const {linkNPCFriends}=window.__dominioTestHooks();const a={id:'probe-a',friends:new Set()},b={id:'probe-b',friends:new Set()};const first=linkNPCFriends(a,b),mutual=a.friends.has(b.id)&&b.friends.has(a.id),reunion=linkNPCFriends(a,b);return {first,mutual,reunion}});console.log('NPC reciprocal friendship probe',JSON.stringify(relationship));if(relationship.first||!relationship.mutual||!relationship.reunion)throw Error('NPC friendship is not reciprocal or reunion state is invalid');
  const behavior=await page.evaluate(()=>{
-  const n=npcs[0],c=cars[0];if(!n||!c)throw Error('NPC/vehicle probe fixtures unavailable');
+  const {npcs,cars,player,playerMotion,updateCrowdFlow,trafficTarget}=window.__dominioTestHooks();const n=npcs[0],c=cars[0];if(!n||!c)throw Error('NPC/vehicle probe fixtures unavailable');
   const saved={npc:{x:n.pos.x,z:n.pos.z,mx:n.mesh.position.x,mz:n.mesh.position.z},player:{x:player.pos.x,z:player.pos.z},motion:{...playerMotion},car:{x:c.pos.x,z:c.pos.z,heading:c.heading,actualSpeed:c.actualSpeed,axis:c.axis,dir:c.dir,road:c.road,speed:c.speed,turn:c.turn}};
   try{
    n.pos.x=player.pos.x+2;n.pos.z=player.pos.z;n.mesh.position.x=n.pos.x;n.mesh.position.z=n.pos.z;
