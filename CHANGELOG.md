@@ -125,3 +125,9 @@ Added a local spatial-hash crowd-flow pass after pedestrian route updates. Nearb
 - Commit de teste `a185103a46a84ec6a87d3958b6dba130cb984f49` acrescenta uma prova de amizade recíproca e reencontro ao browser smoke. A validação da 1.5.46 ainda está pendente. Menus, controles, rotas, história, PWA e esquema de saves não foram intencionalmente alterados.
 
 - Test commit `be12ddeb9e0635b29c9ad3b754ec9dd62e046de1` acrescenta probes controlados no browser smoke para exigir afastamento de pedestre diante do jogador, afastamento diante de veículo em movimento e redução da velocidade-alvo do trânsito ao encontrar pedestre na faixa. Resultado pendente; os cenários sintéticos verificam os caminhos lógicos, não substituem teste de colisão contínuo nem validação em aparelho.
+
+
+## 1.5.47 — Abertura em plano conjunto
+- A abertura da cena de quadra agora apresenta os dois personagens desde o primeiro plano, em vez de manter o amigo fora de cena até a sequência de diálogo.
+- O primeiro enquadramento foi ampliado para incluir ambos e a relação espacial da quadra; o amigo recebe movimento sutil de espera durante o início.
+- Alteração candidata: ainda depende de captura visual e revisão de enquadramento; não declarar a introdução aprovada sem inspecionar o resultado.
