@@ -56,8 +56,10 @@ try {
  if(await page.evaluate(()=>localStorage.getItem('dominio-prologue-157'))!=='seen')throw Error('Prologue completion was not persisted');
  await page.waitForFunction(()=>Number(document.body.dataset.detailedVehicles)>0&&Number(document.body.dataset.detailedPeople)>0,{},{timeout:60000});
  await page.waitForFunction(()=>{try{const c=JSON.parse(document.body.dataset.crowdFlow||'null');return c&&Number.isFinite(c.active)&&Number.isFinite(c.pairs)&&Number.isFinite(c.adjusted)&&Number.isFinite(c.vehicleYield)&&Number.isFinite(c.playerYield)}catch(e){return false}},{},{timeout:15000});
+ await page.waitForFunction(()=>Number.isFinite(Number(document.body.dataset.trafficAwareness)),{},{timeout:15000});
  const crowd=await page.evaluate(()=>JSON.parse(document.body.dataset.crowdFlow));console.log('Crowd flow diagnostic',JSON.stringify(crowd));
  if(crowd.active<0||crowd.pairs<0||crowd.adjusted<0||crowd.adjusted>crowd.active||crowd.vehicleYield<0||crowd.playerYield<0)throw Error('Crowd flow diagnostic invalid: '+JSON.stringify(crowd));
+ const trafficAwareness=await page.evaluate(()=>Number(document.body.dataset.trafficAwareness));console.log('Traffic pedestrian-yield diagnostic',trafficAwareness);if(!Number.isFinite(trafficAwareness)||trafficAwareness<0)throw Error('Traffic awareness diagnostic invalid: '+trafficAwareness);
  await page.waitForTimeout(1000);
  const projection=async(label)=>{const p=await page.evaluate(()=>JSON.parse(document.body.dataset.worldProjection||'null'));if(!p||Math.abs(p.stretch-1)>.005||Math.abs((p.buffer[0]/p.buffer[1])/(p.css[0]/p.css[1])-1)>.006||(p.target&&(p.target[0]!==p.buffer[0]||p.target[1]!==p.buffer[1])))throw Error('Distorted projection '+label+' '+JSON.stringify(p));console.log('Projection '+label,JSON.stringify(p));return p};
  await page.setViewportSize({width:844,height:390});
