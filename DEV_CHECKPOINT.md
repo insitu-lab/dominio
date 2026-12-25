@@ -236,3 +236,6 @@ Reviewed the user's 85.66-second Android screen recording at two-second interval
 - Código 1.5.48: companheiro passa a usar o modelo masculino `hiker`; movimento gradual desde o primeiro trecho; primeira fala antecipada; plano inicial classificado como `both` e smoke agora exige que os dois atores estejam visíveis e em quadro no take 0.
 - Commits: `ead7c205a46cc2bd5dfc4252cb222736a298ea1d` (código/ponte), `8ee1ae6605e540d602c1a18ed150cf1155fedb4c` (ponte no teste), `1d1bd3c231126cc5d1dee85b35a09eea96858ea3` (critério de elenco), `495ac7023b8080e44ccca457079a23a57558466b` (plano conjunto), `5094812688915dc34e26e01630ac55ede603e0f7` (captura/asserção inicial).
 - Menus, controles e schema de saves preservados. Não há validação visual da 1.5.48 ainda; o run novo precisa ser inspecionado, inclusive a identidade visual do modelo `hiker` e o desempenho headless.
+
+- Build label atualizado para `1.5.48` no commit `3cb04edb6fb71a4fc19ca898410fa511d29a5227`.
+- Execução de validação sobre a revisão integrada: Browser gameplay smoke `51716742405` e Reference visual capture `51716742408`. No último registro consultado, ambos ainda estavam em execução; nenhuma aprovação deve ser inferida até os artefatos/logs finais.
