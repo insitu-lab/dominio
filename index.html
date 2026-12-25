@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="DOMÍNIO"/>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{document.documentElement.dataset.pwa='registered';r.update().catch(()=>{})}).catch(e=>{document.documentElement.dataset.pwa='failed';console.warn('PWA registration',e)}))}</script>
-<title>DOMÍNIO ∞ — NOVA ERA · 1.5.38 — DESPERTAR</title>
+<title>DOMÍNIO ∞ — NOVA ERA · 1.5.39 — DESPERTAR</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--pane:rgba(15,21,35,.86);--line:rgba(195,216,255,.15);--ink:#f1f5ff;--muted:#a1aec3;--a:#a7a5ff;--gold:#e9cd96}
@@ -1271,7 +1271,9 @@ function directPrologueCamera(st,c,h,f,ball,t,res,dt,shot){
  camera.lookAt(cs.aim);camera.updateMatrixWorld(true);
  if(st.shot!==shot){st.shot=shot;document.body.dataset.prologueShot=String(shot)}
  const ndc=head(h).project(camera),fn=head(f).project(camera),hc=anchor(h,1.1).project(camera),fc=anchor(f,1.1).project(camera),speed=changed?0:old.distanceTo(cs.pos)/Math.max(dt,.001),angular=changed?0:THREE.MathUtils.radToDeg(cs.lastQ.angleTo(camera.quaternion))/Math.max(dt,.001);cs.lastQ.copy(camera.quaternion);
- document.body.dataset.cinematicCamera=JSON.stringify({take:cut,name,lens,cut:changed,speed:+speed.toFixed(3),angular:+angular.toFixed(2),heroHead:[+ndc.x.toFixed(3),+ndc.y.toFixed(3)],friendHead:[+fn.x.toFixed(3),+fn.y.toFixed(3)],heroChest:[+hc.x.toFixed(3),+hc.y.toFixed(3)],friendChest:[+fc.x.toFixed(3),+fc.y.toFixed(3)],position:cs.pos.toArray().map(x=>+x.toFixed(3))});
+ const inFrame=v=>Math.abs(v.x)<=1.12&&Math.abs(v.y)<=1.12;
+ const composition=cut===10||cut===6?'friend':cut===11||cut===8||cut===9?'both':'hero';
+ document.body.dataset.cinematicCamera=JSON.stringify({take:cut,name,lens,cut:changed,composition,visible:{hero:h.visible,friend:f.visible},inFrame:{hero:inFrame(ndc)&&inFrame(hc),friend:inFrame(fn)&&inFrame(fc)},speed:+speed.toFixed(3),angular:+angular.toFixed(2),heroHead:[+ndc.x.toFixed(3),+ndc.y.toFixed(3)],friendHead:[+fn.x.toFixed(3),+fn.y.toFixed(3)],heroChest:[+hc.x.toFixed(3),+hc.y.toFixed(3)],friendChest:[+fc.x.toFixed(3),+fc.y.toFixed(3)],position:cs.pos.toArray().map(x=>+x.toFixed(3))});
 }
 function updateStory(dt){if(!story)return;if(!story.full){story.time+=dt;const target=player.pos.clone();target.y+=1.45;camera.position.set(target.x+.62,target.y+1,target.z+5.2);camera.lookAt(target);$('storyFade').style.opacity=String(1-clamp(story.time/.6,0,1));applyWorldLight(solarState(gameTime),false);renderRadiance();if(story.time>=1.2)endStory();return}
  const st=story,c=court;if(document.hidden)return;if(mobileGPU){const budgetNow=performance.now();st.budgetTime=(st.budgetTime||0)+Math.min(1,(budgetNow-(st.budgetLast||budgetNow))/1000);st.budgetLast=budgetNow;st.budgetFrames=(st.budgetFrames||0)+1;if(st.budgetTime>=1.5){const fps=st.budgetFrames/st.budgetTime,old=renderer.getPixelRatio(),cap=iosGPU?1:1.25,next=clamp(old+(fps<24?-.12:fps>30?.04:0),.65,cap);if(Math.abs(next-old)>.025)renderer.setPixelRatio(next);document.body.dataset.prologueBudget=JSON.stringify({fps:Math.round(fps),ratio:next});st.budgetTime=0;st.budgetFrames=0;}}st.presentation=Math.min(45,(st.presentation||0)+dt);st.time=storyTimeline(st.presentation);if(st.resolve>0)st.resolve+=dt;const t=st.time,res=st.resolve,h=c.hero,f=c.friend,ball=c.ball;
@@ -1332,7 +1334,7 @@ let lastRendered=0;function loop(now){requestAnimationFrame(loop);if(mobileGPU&&
 // Installed iOS web apps may retain their initial document. Query the published
 // document with a fresh URL, independent of the saved start URL.
 const extractBuild=html=>html.match(/<title[^>]*>[^<]*·\s*(\d+(?:\.\d+)+)/i)?.[1]||null;
-const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.38';
+const installedVersion=extractBuild(document.documentElement.outerHTML)||'1.5.39';
 document.querySelectorAll('.menuBuild').forEach(el=>el.textContent=installedVersion);
 let latestVersion=installedVersion,updateChecking=false,lastUpdateCheck=0,updateTarget=null;
 function compareBuild(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
