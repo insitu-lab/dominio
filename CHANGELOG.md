@@ -118,3 +118,8 @@ Added a local spatial-hash crowd-flow pass after pedestrian route updates. Nearb
 
 ## 1.5.45 — braking-distance envelope (2026-12-25)
 - Source commit fc272c1701bede1152106fbb6041678775ef7389 refines pedestrian-aware braking using a stopping-speed envelope based on available forward distance and a 6.5 m/s² deceleration assumption, with a 4.4 m vehicle-center buffer and 1.7 m lane corridor. This is a simulation heuristic, not a physics-certified stopping distance. Browser gameplay and mobile-device validation pending.
+
+
+## 1.5.46 — laços sociais recíprocos (2026-12-25)
+- Commit `56a38fd087b43abfa85fe4f0f5397018d79cd494` corrige a amizade unilateral no encontro em que um pedestre ajuda outro: os dois passam a registrar o vínculo, a pessoa ajudada recebe redução moderada de estresse e ambos guardam a lembrança. Reencontros de amizades já existentes agora produzem uma breve conversa e pequenos efeitos positivos de humor/estresse. O estado usa os Sets `friends` já existentes; nenhum campo novo de save foi criado.
+- Commit de teste `a185103a46a84ec6a87d3958b6dba130cb984f49` acrescenta uma prova de amizade recíproca e reencontro ao browser smoke. A validação da 1.5.46 ainda está pendente. Menus, controles, rotas, história, PWA e esquema de saves não foram intencionalmente alterados.
