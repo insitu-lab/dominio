@@ -221,3 +221,10 @@ Reviewed the user's 85.66-second Android screen recording at two-second interval
 - Commit de teste `a185103a46a84ec6a87d3958b6dba130cb984f49` adiciona uma prova determinística de vínculo recíproco e reencontro. A 1.5.46 aguarda novos workflows. Menus, controles, rotas, história, PWA e save schema permanecem intocados. Sem validação iOS Safari e sem promoção 1.6.
 
 - Follow-up test commit `be12ddeb9e0635b29c9ad3b754ec9dd62e046de1` adds controlled in-browser probes that place a test pedestrian in the player's approach path and in a moving vehicle's projected lane, then checks for nonzero player/vehicle yielding and reduced traffic target speed. The probe restores NPC/player/vehicle positions and motion fields in a `finally` block. This is a deterministic logic exercise, not a full traffic simulation or collision certification. Its workflow result is pending.
+
+
+## 1.5.47 — Revisão da introdução (candidata)
+- Problema identificado nos dados da captura anterior: o primeiro take enquadrava apenas o protagonista (`friend` fora de quadro), enquanto o amigo só ficava visível a partir de 19,5 s. A abertura parecia vazia e sem relação entre personagens.
+- Alteração: o amigo fica presente desde o primeiro frame; o primeiro take passa a ser um plano conjunto mais aberto e o amigo tem movimento sutil de espera. Sem alterar menus, controles ou schema de saves.
+- Commit de código: `7279261aa4a1c1313caefc6a2c6d60e18118d438`.
+- Validação pendente: executar novamente smoke de gameplay e captura de referência; conferir `cinematicCamera.inFrame.friend` no take 0 e inspecionar imagens reais. A cena não está aprovada ainda.
