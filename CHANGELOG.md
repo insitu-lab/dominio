@@ -140,3 +140,5 @@ Added a local spatial-hash crowd-flow pass after pedestrian route updates. Nearb
 - O primeiro enquadramento agora é identificado nos diagnósticos como plano conjunto.
 - Smoke test: adicionada captura e asserção explícita de visibilidade/enquadramento dos dois atores no primeiro plano; corrigido acesso de testes a funções/estado privados por uma ponte local restrita a localhost.
 - Ainda requer captura visual e execução dos dois modos de gameplay antes de aprovação.
+
+- 1.5.48 complemento: gesto de cumprimento usando o clip `wave` quando disponível e passos espaciais do companheiro durante a aproximação inicial.
