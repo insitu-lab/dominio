@@ -110,3 +110,11 @@ Added a local spatial-hash crowd-flow pass after pedestrian route updates. Nearb
 ## 1.5.42 — pedestrian anticipation (2026-12-25)
 - Main source commit d22f890dd31fb0633eecbb592f6af1d94361cdd7 upgrades the crowd-flow layer: pedestrians now predict a moving vehicle's near-future position from heading and signed speed, yield to fast player movement when on a collision course, and keep the existing local personal-space separation. New runtime counters expose vehicle and player yielding in `document.body.dataset.crowdFlow`.
 - The change runs after the existing NPC route/social update, retains collision checks and the 0.12 m/frame correction cap, and does not rewrite routes or touch menus, controls, story, PWA, or save data. Browser validation for 1.5.42 is pending; do not claim the behavior is proven until the new smoke run finishes and its diagnostics are inspected. No iOS device benchmark or 1.6 approval.
+## 1.5.43 — pedestrian approach correction (2026-12-25)
+- Source commit b54eb430e0f08f7927c4ce0d1580f5395903203c corrects the player-yield condition: pedestrians now respond when the player's velocity points toward them, rather than when the player is moving away or across their path. The response is based on positive closing speed. This corrects a logic defect found during source review; runtime validation pending.
+
+## 1.5.44 — traffic pedestrian awareness (2026-12-25)
+- Source commit d0ff83f8fa6a934ffa766c392214714f5898061e makes traffic evaluate pedestrians in its projected lane and reduce its target speed when one is ahead. A read-only `document.body.dataset.trafficAwareness` counter reports braking decisions. Menus, controls, routes, story, and save schema unchanged; browser validation pending.
+
+## 1.5.45 — braking-distance envelope (2026-12-25)
+- Source commit fc272c1701bede1152106fbb6041678775ef7389 refines pedestrian-aware braking using a stopping-speed envelope based on available forward distance and a 6.5 m/s² deceleration assumption, with a 4.4 m vehicle-center buffer and 1.7 m lane corridor. This is a simulation heuristic, not a physics-certified stopping distance. Browser gameplay and mobile-device validation pending.
