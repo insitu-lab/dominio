@@ -24,6 +24,7 @@ try {
  await page.locator('#start').click({timeout:30000});
  await page.waitForFunction(()=>document.body.dataset.prologuePhase==='basketball'&&document.body.dataset.prologueModels==='2',{},{timeout:45000});
  await page.waitForFunction(()=>{try{const c=JSON.parse(document.body.dataset.cinematicCamera||'null');return c?.take===0&&c.visible?.hero&&c.visible?.friend&&c.inFrame?.hero&&c.inFrame?.friend}catch(e){return false}},{},{timeout:30000});
+ await page.waitForFunction(()=>{try{const a=JSON.parse(document.body.dataset.prologueFriendApproach||'null');return a?.active===true&&a.speed>0&&Array.isArray(a.position)}catch(e){return false}},{},{timeout:15000});
  await page.screenshot({path:'smoke-output/prologue-opening-two-shot.png',timeout:90000});
  await page.waitForFunction(()=>document.body.dataset.prologueShot==='1',{},{timeout:60000});
  const checkViewport=()=>page.evaluate(()=>{const c=document.querySelector('#world'),r=c.getBoundingClientRect(),v=document.body.dataset.prologueViewport;return {css:[Math.round(r.width),Math.round(r.height)],screen:[innerWidth,innerHeight],buffer:[c.width,c.height],reported:v,ik:Number(document.body.dataset.prologueIKError)}});
