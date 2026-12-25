@@ -248,3 +248,5 @@ Reviewed the user's 85.66-second Android screen recording at two-second interval
 - Código `61c067a575f81aed9e99a3e910b48f8a3eba8ccf`: build label 1.5.49 e diagnóstico `prologueFriendApproach` com posição e velocidade do companheiro.
 - Teste `b4e8aeebd8c6b62919f4a39057796577b20e82ea`: exige companheiro `hiker` e movimento positivo durante o primeiro plano.
 - Aguardando os workflows mais recentes `51716918262`/`51716918398` e o novo disparo após 1.5.49. Capturas da 1.5.48 ainda não foram disponibilizadas.
+
+- QA adicional: `fd78298ac18eac6ca3473824ef330c03958e5e51` expõe `prologueCompanionModel`; `8d31feffa78a5533c16cdad97729a23efd3f5158` exige identidade `hiker` no teste. Novos workflows `51717089416` (gameplay) e `51717089411` (captura) foram disparados depois desses commits e estavam na fila no último registro.
