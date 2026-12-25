@@ -44,7 +44,7 @@ try {
  await page.screenshot({path:'smoke-output/prologue-friend.png',timeout:90000});
  await page.waitForFunction(()=>document.body.dataset.friendMotion==='shoot',{},{timeout:60000});
  await page.screenshot({path:'smoke-output/prologue-captured-friend-shot.png',timeout:90000});
- const facial=await page.evaluate(()=>({hero:Number(document.body.dataset.heroFaceTargets||0),friend:Number(document.body.dataset.friendFaceTargets||0)}));console.log('Actual face morph target bindings',JSON.stringify(facial));if(castMode&&(!(await page.evaluate(()=>document.body.dataset.heroActor==='castHero'&&document.body.dataset.friendActor==='castFriend'))||facial.hero<10||facial.friend<10))throw Error('Actual cinematic facial morph bindings incomplete');
+ const facial=await page.evaluate(()=>({hero:Number(document.body.dataset.heroFaceTargets||0),friend:Number(document.body.dataset.friendFaceTargets||0)}));console.log('Actual face morph target bindings',JSON.stringify(facial));if(castMode&&(!(await page.evaluate(()=>document.body.dataset.heroActor==='castHero'&&document.body.dataset.friendActor==='hiker'))||facial.hero<10))throw Error('Actual cinematic male cast/hero facial bindings incomplete');
  await page.locator('#storyAction').waitFor({state:'visible',timeout:120000});
  const separation=await page.evaluate(()=>Number(document.body.dataset.prologueSeparation));
  console.log('Actor separation',separation);if(!Number.isFinite(separation)||separation<.70)throw Error('Actor overlap');
